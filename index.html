@@ -887,6 +887,7 @@
       <button data-view="cexec"><svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round"><circle cx="9" cy="8" r="4"/><path d="M2 21a7 7 0 0 1 14 0M17 11l2 2 4-4"/></svg><span class="lbl">Por executivo</span></button>
       <button data-view="canal"><svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round"><path d="M8 6h13M8 12h13M8 18h13M3 6h.01M3 12h.01M3 18h.01"/></svg><span class="lbl">Analítico</span></button>
       <button data-view="cfin"><svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round"><rect x="2" y="6" width="20" height="12" rx="2"/><circle cx="12" cy="12" r="2.5"/></svg><span class="lbl">Financeiro</span></button>
+      <button data-view="cleit"><svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round"><rect x="3" y="4" width="18" height="17" rx="2"/><path d="M16 2v4M8 2v4M3 10h18M8 15l2 2 4-4"/></svg><span class="lbl">Leitura × Análise</span></button>
       <button data-view="cleg"><svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round"><circle cx="12" cy="12" r="10"/><path d="M12 16v-4M12 8h.01"/></svg><span class="lbl">Legenda</span></button>
       <button data-view="cimp"><svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round"><path d="M21 15v4a2 2 0 0 1-2 2H5a2 2 0 0 1-2-2v-4"/><path d="m17 8-5-5-5 5M12 3v12"/></svg><span class="lbl">Importar</span></button>
     </nav>
@@ -975,6 +976,25 @@
     </section>
 
     <!-- 5. LEGENDA -->
+    <section class="view" id="view-cleit">
+      <div class="card">
+        <div class="card-head"><div><h2>Data de leitura × data de análise</h2><p class="sub" id="cl-sub"></p></div>
+          <div class="filters">
+            <div class="field"><label>Visão</label><select id="cl-visao"><option value="">Time</option></select></div>
+            <div class="field"><label>Prioridade</label><select id="cl-prio"><option value="">Todas</option><option value="p12">Prioridade 1 + 2</option><option value="Prioridade 1">Prioridade 1</option><option value="Prioridade 2">Prioridade 2</option></select></div>
+            <button class="btn btn-ghost btn-sm" id="cl-xls">Baixar Excel</button>
+          </div></div>
+        <div id="cl-aviso"></div>
+        <div class="kpi-row" id="cl-kpis"></div>
+      </div>
+      <div class="card"><h2>Dia a dia</h2><p class="sub">Barras: matrículas com <b>leitura</b> no dia e matrículas <b>analisadas</b> no dia (Data de Análise). Linha: <b>pendentes acumuladas</b> (leituras até o dia ainda sem análise).</p>
+        <div style="position:relative;height:300px;margin-top:8px"><canvas id="cl-chart"></canvas></div></div>
+      <div class="card"><h2>Tabela diária</h2><p class="sub">Para as leituras de cada dia: quantas já foram analisadas, quantas no mesmo dia, tempo médio até a análise e quantas seguem pendentes.</p>
+        <div class="tablewrap"><table class="vd-tab"><thead><tr><th>Dia</th><th class="num">Leituras</th><th class="num">Análises no dia</th><th class="num">Já analisadas</th><th class="num">No mesmo dia</th><th class="num">Tempo médio</th><th class="num">Pendentes</th><th class="num">Pendentes acum.</th></tr></thead><tbody id="cl-dia"></tbody></table></div></div>
+      <div class="card" id="cl-exec-card"><h2>Por executivo</h2><p class="sub">Clique no nome para abrir a visão individual.</p>
+        <div class="tablewrap"><table><thead><tr><th>Executivo</th><th class="num">Leituras</th><th class="num">Analisadas</th><th class="num">% analisado</th><th class="num">Tempo médio</th><th class="num">Até 1 dia</th><th class="num">Até 3 dias</th><th class="num">Pendentes</th><th>Leitura pendente mais antiga</th></tr></thead><tbody id="cl-exec"></tbody></table></div></div>
+    </section>
+
     <section class="view" id="view-cleg">
       <div class="two-col">
         <div class="card"><h2>Prioridade (automática)</h2>
@@ -2752,6 +2772,7 @@ const FC = { mes:'', execs:new Set(), aberto:new Set(), perfis:new Set() };
 const CONS_COLS = [
   ['matricula','Matrícula', h=>h==='matricula'], ['cliente','Cliente', h=>h==='cliente'],
   ['data_leitura','Data de Leitura', h=>h.startsWith('data de leitura')], ['ocorrencia','Ocorrência', h=>h==='ocorrencia'],
+  ['data_analise','Data de Análise', h=>/^data (de |da )?analise/.test(h)],
   ['cons_med_atual','Consumo Medido - Mês atual', h=>h.startsWith('consumo medido') && h.includes('atual')],
   ['cons_med_ant','Consumo Medido - Mês ant', h=>h.startsWith('consumo medido') && h.includes('ant')],
   ['cons_fat_atual','Consumo Faturado - Mês atual', h=>h.startsWith('consumo faturado') && h.includes('atual')],
@@ -2766,7 +2787,7 @@ const CONS_COLS = [
   ['perfil_cliente','Perfil cliente', h=>h.startsWith('perfil cliente')], ['saldo_contas','Saldo de contas', h=>h.startsWith('saldo de contas')]
 ];
 const CONS_NUM = new Set(['cons_med_atual','cons_med_ant','cons_fat_atual','cons_fat_ant','fat_atual','fat_ant','delta','variacao','faturamento','saldo_contas']);
-const CONS_DATA = new Set(['data_leitura','data_vencimento']);
+const CONS_DATA = new Set(['data_leitura','data_vencimento','data_analise']);
 const CONS_CALC = [['prioridade_calc','Prioridade (calculada)'],['tipo_variacao','Tipo'],['status_pagamento','Status pagamento'],['data_pagamento_ref','Data pagamento'],['valor_pago_ref','Valor pago (ref.)'],['dias_atraso','Dias em atraso']];
 // opções válidas do formulário (referência) — somadas às que aparecerem nas bases
 const OPCOES_BASE = {
@@ -2845,7 +2866,7 @@ function htmlAusCons(){ const j = janelaAusCons(), nomes = [...new Set(CONS.map(
   const l = CONS_AUS.filter(a=>a.ini<=j.fim && a.fim>=j.ini);
   if(!l.length) return '';
   return `<div class="vd-nota" style="margin-top:14px"><b>Férias e atestados no período</b> (cadastro da Produtividade do Setor): ${l.map(a=>`<b>${esc(casarExec(a.executivo, nomes))}</b> — ${esc(a.motivo)} de ${dBRc(a.ini)} a ${dBRc(a.fim)}`).join(' · ')}. Considere esses períodos ao avaliar os pendentes de cada executivo.</div>`; }
-function renderConsTudo(){ if($('cg-aus')) $('cg-aus').innerHTML = htmlAusCons(); renderCGeral(); renderCExec(); renderCAnal(); renderCFin(); renderCLeg(); }
+function renderConsTudo(){ if($('cg-aus')) $('cg-aus').innerHTML = htmlAusCons(); renderCGeral(); renderCExec(); renderCAnal(); renderCFin(); renderCLeg(); renderCLeit(); }
 
 document.querySelectorAll('#tabs-cons button').forEach(b=>b.onclick=()=>{
   document.querySelectorAll('#tabs-cons button').forEach(x=>x.classList.toggle('active', x===b));
@@ -2853,6 +2874,7 @@ document.querySelectorAll('#tabs-cons button').forEach(b=>b.onclick=()=>{
   $('cons-filtros').style.display = b.dataset.view==='cimp' ? 'none' : 'flex';
   if(b.dataset.view==='cgeral') renderCGeral();
   if(b.dataset.view==='cfin') renderCFin();
+  if(b.dataset.view==='cleit') renderCLeit();
 });
 
 function barsCount(el, itens, total, cor){
@@ -5207,6 +5229,73 @@ function renderAcHist(){
     const txt = i.tipo==='base' ? `${nf0.format(r.os||0)} OS · ${(r.meses||[]).join(', ')}${r.visitas?` · ${nf0.format(r.visitas)} visitas`:''}` : `${nf0.format(r.matriculas||0)} matrículas · ${nf0.format(r.com_perfil||0)} com perfil`;
     return `<tr><td><b>${i.tipo==='base'?'Acionamentos':'Carteira'}</b></td><td class="cli">${esc(i.arquivo)}</td><td>${new Date(i.importado_em).toLocaleString('pt-BR',{dateStyle:'short',timeStyle:'short'})}</td><td>${esc(i.importado_por||'')}</td><td class="num">${nf0.format(i.linhas||0)}</td><td>${esc(txt)}</td></tr>`; }).join('') || '<tr class="empty-row"><td colspan="6">Nenhuma importação.</td></tr>';
 }
+
+/* ---------- LEITURA × ANÁLISE (Data de Leitura diária × Data de Análise) ---------- */
+const diasCorr = (a,b) => Math.round((Date.parse(b+'T12:00:00')-Date.parse(a+'T12:00:00'))/864e5);
+function clDados(){
+  const v = $('cl-visao').value, pr = $('cl-prio').value;
+  return dadosCons().filter(r => (!v || r.executivo===v) && (!pr || (pr==='p12' ? ['Prioridade 1','Prioridade 2'].includes(r.prioridade_calc) : r.prioridade_calc===pr)));
+}
+function clResumo(d){
+  const comLeit = d.filter(r=>r.data_leitura), an = comLeit.filter(r=>r.data_analise), lag = an.map(r=>Math.max(0,diasCorr(r.data_leitura.slice(0,10), r.data_analise.slice(0,10))));
+  const med = lag.length ? lag.reduce((s,x)=>s+x,0)/lag.length : null;
+  const pend = comLeit.filter(r=>!r.data_analise && !analisadoOk(r));
+  return { comLeit, an, lag, med, ate1:lag.filter(x=>x<=1).length, ate3:lag.filter(x=>x<=3).length, pend, semData: comLeit.filter(r=>!r.data_analise && analisadoOk(r)).length };
+}
+const fmtDias = v => v==null ? '—' : v.toFixed(1).replace('.',',') + ' d';
+function renderCLeit(){
+  if(!$('cl-visao')) return;
+  const execs = [...new Set(dadosCons().map(r=>r.executivo).filter(Boolean))].sort((a,b)=>a.localeCompare(b,'pt-BR')), atual = $('cl-visao').value;
+  $('cl-visao').innerHTML = '<option value="">Time</option>' + execs.map(e=>`<option ${e===atual?'selected':''}>${esc(e)}</option>`).join('');
+  const vis = $('cl-visao').value, d = clDados(), R = clResumo(d), temCol = CONS.some(r=>r.data_analise);
+  $('cl-sub').textContent = `${mesRefNome(FC.mes)} · ${vis ? 'visão individual: ' + vis : 'visão do time' + (FC.execs.size ? ' ('+[...FC.execs].join(', ')+')' : '')} · ${nf0.format(R.comLeit.length)} matrículas com data de leitura.`;
+  $('cl-aviso').innerHTML = temCol ? (R.semData ? `<div class="vd-nota" style="margin-bottom:12px">${nf0.format(R.semData)} matrícula(s) marcadas como analisadas sem Data de Análise na planilha — contam como analisadas, mas ficam fora do tempo médio e do gráfico diário.</div>` : '')
+    : `<div class="vd-nota" style="margin-bottom:12px">A base de ${mesRefNome(FC.mes)} foi importada <b>sem a coluna "Data de Análise"</b>. Suba de novo a planilha atual (com a coluna) em <b>Importar</b> para ver esta visão.</div>`;
+  const anal = R.an.length + R.semData;
+  $('cl-kpis').innerHTML =
+    `<div class="kpi"><div class="label">Leituras</div><div class="value">${nf0.format(R.comLeit.length)}</div><div class="hint">matrículas com data de leitura no mês</div></div>`+
+    `<div class="kpi leaf"><div class="label">Analisadas</div><div class="value leaf">${nf0.format(anal)}</div><div class="hint">${pct(anal,R.comLeit.length)} das leituras · ${nf0.format(R.pend.length)} pendentes</div></div>`+
+    `<div class="kpi water"><div class="label">Tempo médio leitura → análise</div><div class="value water">${fmtDias(R.med)}</div><div class="hint">dias corridos · ${nf0.format(R.an.length)} com data de análise</div></div>`+
+    `<div class="kpi navy"><div class="label">Analisadas em até 1 dia</div><div class="value">${pct(R.ate1,R.an.length)}</div><div class="hint">${nf0.format(R.ate1)} no mesmo dia ou no seguinte · até 3 dias: ${pct(R.ate3,R.an.length)}</div></div>`;
+  const leitDia = {}, anDia = {}, porLeit = {};
+  R.comLeit.forEach(r=>{ const k=r.data_leitura.slice(0,10); leitDia[k]=(leitDia[k]||0)+1; (porLeit[k]=porLeit[k]||[]).push(r); });
+  R.an.forEach(r=>{ const k=r.data_analise.slice(0,10); anDia[k]=(anDia[k]||0)+1; });
+  const todas = [...Object.keys(leitDia), ...Object.keys(anDia)].sort(), hoje = hojeISO();
+  const dias = []; if(todas.length){ const ult = todas[todas.length-1], fim = ult > hoje ? ult : (ult < hoje && ult.slice(0,7)===hoje.slice(0,7) ? hoje : ult); for(let x=todas[0]; x<=fim; x=addDias(x,1)) dias.push(x); }
+  const linhas = dias.map(k=>{
+    const l = porLeit[k]||[], la = l.filter(r=>r.data_analise), lag = la.map(r=>Math.max(0,diasCorr(k, r.data_analise.slice(0,10))));
+    const pendAc = R.comLeit.filter(r=>r.data_leitura.slice(0,10)<=k && !(r.data_analise && r.data_analise.slice(0,10)<=k) && !(!r.data_analise && analisadoOk(r))).length;
+    return { k, leit:leitDia[k]||0, an:anDia[k]||0, la:la.length, mesmo:lag.filter(x=>x===0).length, med: lag.length ? lag.reduce((s,x)=>s+x,0)/lag.length : null, pend:l.filter(r=>!r.data_analise && !analisadoOk(r)).length, pendAc }; });
+  const sem = k => ['dom','seg','ter','qua','qui','sex','sáb'][new Date(k+'T12:00:00').getDay()];
+  $('cl-dia').innerHTML = linhas.filter(x=>x.leit||x.an).map(x=>`<tr${['sáb','dom'].includes(sem(x.k))?' class="fds"':''}><td><b>${dBRc(x.k)}</b> <span class="muted" style="font-size:11.5px">${sem(x.k)}</span></td><td class="num">${x.leit?nf0.format(x.leit):'<span class="faint">—</span>'}</td><td class="num"><b>${x.an?nf0.format(x.an):'<span class="faint">—</span>'}</b></td><td class="num">${x.leit?`${nf0.format(x.la)} <small class="muted">${pct(x.la,x.leit)}</small>`:'—'}</td><td class="num">${x.leit?nf0.format(x.mesmo):'—'}</td><td class="num">${fmtDias(x.med)}</td><td class="num">${x.pend?`<b style="color:var(--rose)">${nf0.format(x.pend)}</b>`:(x.leit?'0':'—')}</td><td class="num">${nf0.format(x.pendAc)}</td></tr>`).join('')
+    + (linhas.length ? `<tr class="total"><td>Total</td><td class="num">${nf0.format(R.comLeit.length)}</td><td class="num">${nf0.format(R.an.length)}</td><td class="num">${nf0.format(R.an.length)}</td><td class="num">${nf0.format(R.lag.filter(x=>x===0).length)}</td><td class="num">${fmtDias(R.med)}</td><td class="num">${nf0.format(R.pend.length)}</td><td></td></tr>` : '<tr class="empty-row"><td colspan="8">Sem datas de leitura.</td></tr>');
+  if(window.Chart && $('view-cleit').classList.contains('active')){ CHARTS.cleit && CHARTS.cleit.destroy();
+    CHARTS.cleit = new Chart($('cl-chart'), { type:'bar', data:{ labels:linhas.map(x=>dBRc(x.k)), datasets:[
+      { label:'Leituras no dia', data:linhas.map(x=>x.leit), backgroundColor:'#9CCBEB', borderRadius:4, order:2 },
+      { label:'Análises no dia', data:linhas.map(x=>x.an), backgroundColor:'#0B3B60', borderRadius:4, order:2 },
+      { type:'line', label:'Pendentes acumuladas', data:linhas.map(x=>x.k<=hoje?x.pendAc:null), borderColor:'#1C7EBE', backgroundColor:'#1C7EBE', pointRadius:2, tension:.25, yAxisID:'y2', order:1 } ] },
+      options:{ maintainAspectRatio:false, interaction:{ mode:'index', intersect:false }, plugins:{ legend:{ position:'bottom' } },
+        scales:{ x:{ grid:{ display:false }, ticks:{ font:{ size:10 } } }, y:{ beginAtZero:true, title:{ display:true, text:'Matrículas no dia' }, grid:{ color:'#EEF3F6' } }, y2:{ beginAtZero:true, position:'right', grid:{ display:false }, title:{ display:true, text:'Pendentes acumuladas' } } } } }); }
+  $('cl-exec-card').style.display = vis ? 'none' : '';
+  if(!vis){
+    const ge = {}; d.forEach(r=>{ const e = r.executivo || 'Sem executivo'; (ge[e]=ge[e]||[]).push(r); });
+    const lin = Object.entries(ge).map(([e,g])=>({ e, R:clResumo(g) })).sort((a,b)=>b.R.pend.length-a.R.pend.length || a.e.localeCompare(b.e,'pt-BR'));
+    $('cl-exec').innerHTML = lin.map(({e,R:x})=>{ const an = x.an.length + x.semData, maisAnt = x.pend.map(r=>r.data_leitura.slice(0,10)).sort()[0];
+      return `<tr><td><a href="#" class="cl-ex" data-e="${esc(e)}"><b>${esc(e)}</b></a>${tagAusCons(e)}</td><td class="num">${nf0.format(x.comLeit.length)}</td><td class="num">${nf0.format(an)}</td><td class="num"><b>${pct(an,x.comLeit.length)}</b></td><td class="num">${fmtDias(x.med)}</td><td class="num">${pct(x.ate1,x.an.length)}</td><td class="num">${pct(x.ate3,x.an.length)}</td><td class="num">${x.pend.length?`<b style="color:var(--rose)">${nf0.format(x.pend.length)}</b>`:'0'}</td><td>${maisAnt?`${dBR(maisAnt)} <span class="muted" style="font-size:11.5px">há ${diasCorr(maisAnt,hojeISO())} d</span>`:'—'}</td></tr>`; }).join('')
+      + (lin.length ? `<tr class="total"><td>Time</td><td class="num">${nf0.format(R.comLeit.length)}</td><td class="num">${nf0.format(anal)}</td><td class="num">${pct(anal,R.comLeit.length)}</td><td class="num">${fmtDias(R.med)}</td><td class="num">${pct(R.ate1,R.an.length)}</td><td class="num">${pct(R.ate3,R.an.length)}</td><td class="num">${nf0.format(R.pend.length)}</td><td></td></tr>` : '<tr class="empty-row"><td colspan="9">Sem dados.</td></tr>');
+    document.querySelectorAll('.cl-ex').forEach(a=>a.onclick=ev=>{ ev.preventDefault(); $('cl-visao').value = a.dataset.e; renderCLeit(); window.scrollTo({ top: $('view-cleit').offsetTop-10, behavior:'smooth' }); });
+  }
+}
+$('cl-visao').onchange = renderCLeit; $('cl-prio').onchange = renderCLeit;
+$('cl-xls').onclick = ()=>{
+  const d = clDados().filter(r=>r.data_leitura); if(!d.length) return toast('Sem dados.', true);
+  const wb = XLSX.utils.book_new();
+  XLSX.utils.book_append_sheet(wb, XLSX.utils.json_to_sheet(d.map(r=>({ 'Matrícula':r.matricula, 'Cliente':r.cliente||'', 'Executivo':r.executivo||'', 'Prioridade':r.prioridade_calc||'', 'Data de leitura':dBR(r.data_leitura.slice(0,10)), 'Data de análise':r.data_analise?dBR(r.data_analise.slice(0,10)):'',
+    'Dias leitura → análise':r.data_analise?Math.max(0,diasCorr(r.data_leitura.slice(0,10),r.data_analise.slice(0,10))):'', 'Analisado?':r.analisado||'', 'Situação':r.data_analise||analisadoOk(r)?'Analisada':'Pendente' }))), 'Matrículas');
+  const ge = {}; d.forEach(r=>{ const e=r.executivo||'Sem executivo'; (ge[e]=ge[e]||[]).push(r); });
+  XLSX.utils.book_append_sheet(wb, XLSX.utils.json_to_sheet(Object.entries(ge).map(([e,g])=>{ const x=clResumo(g); return { 'Executivo':e, 'Leituras':x.comLeit.length, 'Analisadas':x.an.length+x.semData, 'Pendentes':x.pend.length, 'Tempo médio (dias)':x.med==null?'':+x.med.toFixed(1), '% até 1 dia':x.an.length?+(x.ate1/x.an.length*100).toFixed(1):'' }; })), 'Por executivo');
+  XLSX.writeFile(wb, `Leitura_x_Analise_${FC.mes}${$('cl-visao').value?'_'+$('cl-visao').value.replace(/\s+/g,'_'):''}.xlsx`);
+};
 </script>
 </body>
 </html>
