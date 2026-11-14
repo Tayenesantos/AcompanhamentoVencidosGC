@@ -454,6 +454,40 @@
     .kpi-row, .kpi-row.k3{ grid-template-columns:1fr; }
     nav.tabs button span.lbl{ display:none; }
   }
+  /* ---------- MOVIMENTAÇÃO DE CARTEIRA ---------- */
+  .mod-card.mov::before{ background:#0B3B60; }
+  .mod-card.mov .mod-icon{ background:#DCE7F1; color:#0B3B60; }
+  .mvview{ display:none; } .mvview.active{ display:block; animation:viewIn .32s cubic-bezier(.2,.8,.2,1); }
+  #mov-area .card{ padding:18px 20px 20px; margin-top:14px; }
+  #mov-area .two-col{ gap:14px; } #mov-area .two-col > .card{ margin-top:14px; }
+  #mov-area .kpi-row{ gap:10px; }
+  #mov-area .kpi-row.k6{ grid-template-columns:repeat(6,1fr); }
+  #mov-area .kpi{ padding:13px 14px 12px; cursor:pointer; }
+  #mov-area .kpi::before{ background:var(--water); } #mov-area .kpi.navy::before{ background:var(--navy); } #mov-area .kpi.sky::before{ background:#5BA7D9; } #mov-area .kpi.rose::before{ background:var(--rose); }
+  #mov-area .kpi .value{ font-size:22px; } #mov-area .kpi .hint{ font-size:11.5px; margin-top:3px; }
+  #mov-area .kpi.nolink{ cursor:default; }
+  #mov-area td.mv-n{ cursor:pointer; color:var(--navy); font-weight:700; } #mov-area td.mv-n:hover{ color:var(--water); text-decoration:underline; }
+  #mov-area td.mv-z{ color:var(--text-faint); }
+  #mov-area tr.mv-sel td{ background:var(--water-soft) !important; }
+  #mov-area table{ font-size:12.5px; } #mov-area th{ font-size:10.5px; padding:8px 7px; } #mov-area td{ padding:7px 7px; }
+  #mov-area td a{ color:var(--navy); text-decoration:none; } #mov-area td a:hover{ color:var(--water); text-decoration:underline; }
+  #mv-sit td.ac-mats{ min-width:420px; max-width:640px; font-size:11.5px; } #mv-sit small{ font-size:11px; }
+  .mv-bars .mv-row{ display:grid; grid-template-columns:minmax(120px,1fr) 2fr 230px; gap:10px; align-items:center; padding:6px 0; font-size:13px; border-bottom:1px dashed var(--border); cursor:pointer; }
+  .mv-bars .mv-row:hover{ background:var(--water-soft); } .mv-bars .mv-row:last-child{ border-bottom:none; }
+  .mv-bars .mv-track{ height:10px; background:#EEF3F6; border-radius:8px; overflow:hidden; } .mv-bars .mv-fill{ height:100%; border-radius:8px; }
+  .mv-bars .mv-val{ text-align:right; white-space:nowrap; font-weight:700; color:var(--navy); } .mv-bars small{ font-weight:400; color:var(--text-mut); }
+  .mv-chart{ position:relative; height:250px; }
+  .mv-avisos .callout{ margin-top:8px; padding:9px 13px; }
+  .mv-alerta{ background:var(--rose-soft) !important; border-color:var(--rose-line) !important; color:#7A2A18 !important; cursor:pointer; }
+  .mv-ok{ color:#1C7EBE; font-weight:800; } .mv-falta{ color:var(--text-faint); }
+  .mv-imp-comp{ display:flex; gap:10px; align-items:flex-end; flex-wrap:wrap; margin-top:12px; }
+  .mv-imp-comp input[type=month]{ font-size:13px; padding:8px 10px; border-radius:10px; border:1px solid var(--border); }
+  #modal-mov .modal-box{ width:min(1200px,100%); }
+  #modal-mov table{ font-size:12.5px; } #modal-mov td{ padding:7px 9px; }
+  .mv-an-head{ display:flex; justify-content:space-between; align-items:flex-start; gap:12px; flex-wrap:wrap; }
+  .mv-an-head h3{ font-family:var(--font-display); font-size:17px; color:var(--navy); margin:0 0 4px; }
+  @media (max-width:1100px){ #mov-area .kpi-row.k6{ grid-template-columns:repeat(3,1fr); } }
+  @media (max-width:700px){ #mov-area .kpi-row.k6{ grid-template-columns:repeat(2,1fr); } .mv-bars .mv-row{ grid-template-columns:1fr 150px; } .mv-bars .mv-track{ display:none; } }
 </style>
 </head>
 <body>
@@ -523,6 +557,13 @@
         <h2>Acionamentos</h2>
         <p>OS e matrículas acionadas por mês: visão do executivo (performance), visão do cliente com perfil de pagamento e painel das visitas em campo.</p>
         <div class="mod-stats" id="home-acion-stats"><div>Carregando…</div></div>
+        <div class="mod-go">Abrir →</div>
+      </button>
+      <button class="mod-card mov" data-mod="mov">
+        <div class="mod-icon"><svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round"><path d="M7 4v16M7 20l-3-3M7 20l3-3"/><path d="M17 20V4M17 4l-3 3M17 4l3 3"/></svg></div>
+        <h2>Movimentação de Carteira</h2>
+        <p>Trajetória das matrículas do GC Privado mês a mês: entradas, saídas e transferências, origem e destino (Judicial, Público, Macro Cluster), visão por executivo, processos no Projuris e duplicidades.</p>
+        <div class="mod-stats" id="home-mov-stats"><div>Carregando…</div></div>
         <div class="mod-go">Abrir →</div>
       </button>
       <button class="mod-card tee" data-mod="tee" style="display:none">
@@ -1315,6 +1356,98 @@
     </section>
   </div>
 
+  <!-- MOVIMENTAÇÃO DE CARTEIRA -->
+  <div id="mov-area" style="display:none;">
+    <nav class="tabs" id="tabs-mov">
+      <button class="active" data-mv="geral"><svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round"><rect x="3" y="3" width="7" height="9" rx="1"/><rect x="14" y="3" width="7" height="5" rx="1"/><rect x="14" y="12" width="7" height="9" rx="1"/><rect x="3" y="16" width="7" height="5" rx="1"/></svg><span class="lbl">Visão geral</span></button>
+      <button data-mv="exec"><svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round"><circle cx="12" cy="8" r="4"/><path d="M4 21a8 8 0 0 1 16 0"/></svg><span class="lbl">Por executivo</span></button>
+      <button data-mv="jud"><svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round"><path d="M12 3v18M5 7h14M7 7l-3 7a3 3 0 0 0 6 0zM17 7l-3 7a3 3 0 0 0 6 0zM8 21h8"/></svg><span class="lbl">Judicial · Projuris</span></button>
+      <button data-mv="dup"><svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round"><rect x="8" y="8" width="13" height="13" rx="2"/><path d="M16 8V5a2 2 0 0 0-2-2H5a2 2 0 0 0-2 2v9a2 2 0 0 0 2 2h3"/></svg><span class="lbl">Duplicidades</span></button>
+      <button data-mv="imp"><svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round"><path d="M21 15v4a2 2 0 0 1-2 2H5a2 2 0 0 1-2-2v-4"/><path d="m17 8-5-5-5 5M12 3v12"/></svg><span class="lbl">Importar bases</span></button>
+    </nav>
+    <div class="panel-top" id="mv-filtros">
+      <div class="filters">
+        <div class="field"><label>Competência</label><select id="mv-comp"></select></div>
+        <div class="field"><label>Executivo</label><div class="multi mv-multi" id="mv-exec"><button type="button" class="multi-btn"><span class="multi-txt">Todos os executivos</span><span class="car">▼</span></button><div class="multi-pop" style="max-height:340px;overflow-y:auto"></div></div></div>
+        <div class="field"><label>Faturamento / arrecadação</label><select id="mv-val"><option value="media">Média 6 meses</option><option value="ult">Último mês da planilha</option></select></div>
+      </div>
+      <div class="filters"><button class="btn btn-ghost btn-sm" id="mv-limpar">Limpar filtros</button></div>
+      <div class="filter-note" id="mv-fonte" style="max-width:none;flex-basis:100%"></div>
+    </div>
+    <div id="mv-loading" class="loading" style="display:none">Carregando movimentação…</div>
+    <div id="mv-vazio" class="card" style="display:none;"><h2>Nenhuma competência processada ainda</h2><p class="sub">Vá em <b>Importar bases</b> e suba, para cada mês, a <b>GC Geral</b> e o <b>GC Privado</b> (comece por dez/2025, que serve de referência para jan/2026). O <b>Projuris</b> pode ser o mais recente.</p></div>
+
+    <!-- VISÃO GERAL -->
+    <section class="mvview active" id="mv-geral">
+      <div class="card"><h2>GC Privado · trajetória das matrículas</h2><p class="sub" id="mv-g-sub"></p>
+        <div class="kpi-row k6" id="mv-g-kpis"></div>
+        <div class="mv-avisos" id="mv-g-avisos"></div></div>
+      <div class="two-col">
+        <div class="card"><h2>Origem das entradas</h2><p class="sub">Onde a matrícula estava na competência anterior (GC Geral). Clique para ver as matrículas.</p><div class="mv-bars" id="mv-g-orig"></div></div>
+        <div class="card"><h2>Destino das saídas</h2><p class="sub">Onde a matrícula está na competência atual (GC Geral). Clique para ver as matrículas.</p><div class="mv-bars" id="mv-g-dest"></div></div>
+      </div>
+      <div class="card"><h2>Faturamento e arrecadação</h2><p class="sub" id="mv-g-fin-sub"></p>
+        <div class="tablewrap"><table><thead><tr><th>Grupo</th><th class="num">Matrículas</th><th class="num">Clientes</th><th class="num">Faturamento</th><th class="num">Fat. médio / matr.</th><th class="num">Arrecadação</th><th class="num">Arrec. média / matr.</th><th class="num">% arrec. / fat.</th></tr></thead><tbody id="mv-g-fin"></tbody></table></div></div>
+      <div class="two-col">
+        <div class="card"><h2>Evolução mensal</h2><p class="sub">Carteira toda (sem filtro de executivo). Clique na competência para abrir.</p>
+          <div class="tablewrap"><table><thead><tr><th>Competência</th><th class="num">Carteira</th><th class="num">Entradas</th><th class="num">Saídas</th><th class="num">Saldo</th><th class="num">Transf.</th><th class="num">Duplic.</th></tr></thead><tbody id="mv-g-evo"></tbody></table></div></div>
+        <div class="card"><h2>Entradas × saídas × transferências</h2><p class="sub">Matrículas por competência.</p><div class="mv-chart"><canvas id="mv-ch-evo"></canvas></div></div>
+      </div>
+    </section>
+
+    <!-- POR EXECUTIVO -->
+    <section class="mvview" id="mv-exec-v">
+      <div class="card"><h2>Movimentação por executivo</h2><p class="sub" id="mv-e-sub"></p>
+        <div class="tablewrap"><table><thead><tr><th>Executivo</th><th class="num">Carteira anterior</th><th class="num">Entradas</th><th class="num">Saídas</th><th class="num">Transf. recebidas</th><th class="num">Transf. realizadas</th><th class="num">Carteira atual</th><th class="num">Saldo</th><th class="num">Faturamento atual</th><th class="num">Impacto fat.</th><th class="num">Impacto arrec.</th></tr></thead><tbody id="mv-e-tab"></tbody></table></div></div>
+      <div id="mv-e-det"></div>
+    </section>
+
+    <!-- JUDICIAL -->
+    <section class="mvview" id="mv-jud">
+      <div class="card"><h2>Visão Judicial · Projuris</h2><p class="sub" id="mv-j-sub"></p><div class="kpi-row k6" id="mv-j-kpis"></div></div>
+      <div class="card"><div class="card-head"><div><h2>Carteira atual com processo ativo</h2><p class="sub" id="mv-j-cart-sub"></p></div><button class="btn btn-ghost btn-sm" data-mv-pj="cart">Baixar Excel</button></div><div class="tablewrap scroll"><table><thead id="mv-j-th1"></thead><tbody id="mv-j-cart"></tbody></table></div></div>
+      <div class="card"><div class="card-head"><div><h2>Vieram do Judicial para o GC Privado</h2><p class="sub" id="mv-j-ent-sub"></p></div><button class="btn btn-ghost btn-sm" data-mv-pj="ent">Baixar Excel</button></div><div class="tablewrap scroll"><table><thead id="mv-j-th2"></thead><tbody id="mv-j-ent"></tbody></table></div></div>
+      <div class="card"><div class="card-head"><div><h2>Saíram do GC Privado para o Judicial</h2><p class="sub" id="mv-j-sai-sub"></p></div><button class="btn btn-ghost btn-sm" data-mv-pj="sai">Baixar Excel</button></div><div class="tablewrap scroll"><table><thead id="mv-j-th3"></thead><tbody id="mv-j-sai"></tbody></table></div></div>
+    </section>
+
+    <!-- DUPLICIDADES -->
+    <section class="mvview" id="mv-dup">
+      <div class="card"><h2>Matrículas em mais de uma carteira</h2><p class="sub" id="mv-d-sub"></p><div class="kpi-row" id="mv-d-kpis"></div></div>
+      <div class="two-col">
+        <div class="card"><h2>Por combinação de frentes</h2><p class="sub">Competência selecionada. Clique para ver as matrículas.</p><div class="mv-bars" id="mv-d-comb"></div></div>
+        <div class="card"><h2>Histórico</h2><p class="sub">Quantidade de matrículas duplicadas por competência.</p>
+          <div class="tablewrap"><table><thead><tr><th>Competência</th><th class="num">Total</th><th class="num">Com GC Privado</th><th class="num">Judicial + Público</th></tr></thead><tbody id="mv-d-hist"></tbody></table></div></div>
+      </div>
+      <div class="card"><div class="card-head"><div><h2>Lista da competência</h2><p class="sub" id="mv-d-lista-sub"></p></div><button class="btn btn-ghost btn-sm" id="mv-d-xls">Baixar Excel</button></div>
+        <div class="tablewrap scroll"><table><thead><tr><th>Matrícula</th><th>Frentes</th><th>Cliente</th><th>Executivo (GC Privado)</th><th class="num">Meses duplicada</th><th>Competências</th></tr></thead><tbody id="mv-d-lista"></tbody></table></div></div>
+    </section>
+
+    <!-- IMPORTAR -->
+    <section class="mvview" id="mv-imp">
+      <div class="sc-imp-grid">
+        <div class="card"><h2>1 · GC Geral</h2>
+          <p class="sub">CSV ou Excel com <b>Ref</b>, <b>Matrícula</b> e <b>Time</b> (frente: GC Privado, GC Judicial, GC Público). Executivo e Cliente são usados só como reserva quando o GC Privado do mês não for importado. A competência vem da coluna Ref.</p>
+          <div class="upload-box"><input type="file" id="mv-f-gc_geral" accept=".csv,.txt,.xlsx,.xls,.xlsm">
+            <div class="mv-imp-comp"><div class="field"><label>Competência</label><input type="month" id="mv-c-gc_geral"></div><button class="btn btn-primary" data-mv-imp="gc_geral">Importar GC Geral</button></div></div>
+          <div class="log" id="mv-log-gc_geral"></div></div>
+        <div class="card"><h2>2 · GC Privado</h2>
+          <p class="sub">Aba <b>Carteira</b> da planilha GC Privado: <b>Matrícula</b>, <b>Cliente</b>, <b>Executivo</b>, <b>Fat/Arrec - Média 6 Meses</b> e as colunas mensais. A competência é o mês seguinte à última coluna "Fat - MM.AA" (ou o mês do nome do arquivo).</p>
+          <div class="upload-box"><input type="file" id="mv-f-gc_privado" accept=".xlsx,.xls,.xlsm,.csv">
+            <div class="mv-imp-comp"><div class="field"><label>Competência</label><input type="month" id="mv-c-gc_privado"></div><button class="btn btn-primary" data-mv-imp="gc_privado">Importar GC Privado</button></div></div>
+          <div class="log" id="mv-log-gc_privado"></div></div>
+        <div class="card"><h2>3 · Projuris</h2>
+          <p class="sub">Base do Projuris (.xlsx) com <b>MATRICULA_INDIVIDUAL</b> (ou MATRICULA), <b>NUM_PROCESSO</b> e <b>Status</b>. Grava só os processos de matrículas que já passaram pelo GC Privado — importe a GC Geral e o GC Privado antes. Processo ativo = Status <b>ATIVOS</b>.</p>
+          <div class="upload-box"><input type="file" id="mv-f-projuris" accept=".xlsx,.xlsm">
+            <div class="mv-imp-comp"><div class="field"><label>Competência</label><input type="month" id="mv-c-projuris"></div><button class="btn btn-primary" data-mv-imp="projuris">Importar Projuris</button></div></div>
+          <div class="log" id="mv-log-projuris"></div></div>
+      </div>
+      <div class="card"><div class="card-head"><div><h2>Situação das competências</h2><p class="sub">O que já foi importado em cada mês. Reimportar uma competência substitui só ela e reprocessa ela e a seguinte.</p></div><button class="btn btn-ghost btn-sm" id="mv-reproc">Reprocessar todas</button></div>
+        <div class="tablewrap"><table><thead><tr><th>Competência</th><th>GC Geral</th><th>GC Privado</th><th>Projuris</th><th class="num">Carteira</th><th class="num">Entradas</th><th class="num">Saídas</th><th class="num">Transf.</th><th>Avisos</th></tr></thead><tbody id="mv-sit"></tbody></table></div>
+        <div class="log" id="mv-log-reproc"></div></div>
+      <div class="card"><h2>Histórico de importações</h2><div class="tablewrap"><table><thead><tr><th>Base</th><th>Competência</th><th>Arquivo</th><th>Importado em</th><th>Por</th><th class="num">Linhas</th><th>Resumo</th><th>Status</th></tr></thead><tbody id="mv-hist"></tbody></table></div></div>
+    </section>
+  </div>
+
   <!-- ARRECADAÇÃO -->
   <div id="arr-area" style="display:none;">
     <nav class="tabs" id="tabs-arr">
@@ -1426,7 +1559,7 @@
 </div>
 
 <div class="toast" id="toast"></div>
-<div id="versao" style="position:fixed;left:12px;bottom:8px;font-size:11px;color:var(--text-faint);z-index:5">versão 15/10</div>
+<div id="versao" style="position:fixed;left:12px;bottom:8px;font-size:11px;color:var(--text-faint);z-index:5">versão 14/11</div>
 <div id="apres" class="apres">
   <div class="ap-top">
     <div class="ap-brand"><span class="ap-logo"><svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round"><path d="M12 14l4-4"/><path d="M3.3 19a10 10 0 1 1 17.4 0"/><circle cx="12" cy="14" r="1.5"/></svg></span><div><b>PRODUTIVIDADE DO SETOR</b><small id="ap-sub"></small></div></div>
@@ -1441,6 +1574,7 @@
   <div class="ap-stage" id="ap-stage"></div>
 </div>
 <div class="modal" id="modal-tee"><div class="modal-box" style="width:min(1100px,100%)"><div style="display:flex;justify-content:flex-end"><button class="btn btn-ghost btn-sm" id="tee-fechar">Fechar</button></div><div id="tee-det"></div></div></div>
+<div class="modal" id="modal-mov"><div class="modal-box"><div class="mv-an-head"><div><h3 id="mv-an-tit"></h3><div class="sub" id="mv-an-sub" style="margin:0;font-size:12.5px;color:var(--text-mut)"></div></div><div style="display:flex;gap:8px"><button class="btn btn-primary btn-sm" id="mv-an-xls">Baixar Excel</button><button class="btn btn-ghost btn-sm" id="mv-an-fechar">Fechar</button></div></div><div class="ac-busca"><div class="field"><label>Buscar matrícula, cliente ou executivo</label><input id="mv-an-busca" placeholder="Digite…"></div></div><div class="tablewrap scroll"><table><thead id="mv-an-th"></thead><tbody id="mv-an-tb"></tbody></table></div><div class="faint" id="mv-an-info" style="font-size:12px;margin-top:8px"></div></div></div>
 <div class="modal" id="modal-lupa">
   <div class="modal-box">
     <div class="modal-head">
@@ -1595,14 +1729,14 @@ async function entrar(){
   catch(e){ msg.style.color='var(--rose)'; msg.textContent=e.message; }
 }
 function sair(){
-  salvarSessao(null); MODULO=null; AC_OK=false; AC=[]; VENC_OK=false; SC_OK=false; SC=[]; ARR_OK=false; CONS_OK=false; PROD_OK=false; TEE_OK=false; $('apres').classList.remove('on');
-  ['main-area','arr-area','cons-area','prod-area','tee-area','acion-area','home-area','hero-actions'].forEach(id=>$(id).style.display='none');
+  salvarSessao(null); MODULO=null; AC_OK=false; AC=[]; MOV_OK=false; MOV_CACHE={}; MOV_DUPS=null; MOV_PJ={}; VENC_OK=false; SC_OK=false; SC=[]; ARR_OK=false; CONS_OK=false; PROD_OK=false; TEE_OK=false; $('apres').classList.remove('on');
+  ['main-area','arr-area','cons-area','prod-area','tee-area','acion-area','mov-area','home-area','hero-actions'].forEach(id=>$(id).style.display='none'); $('modal-mov').classList.remove('open');
   $('login-area').style.display='block'; $('hero-meta').innerHTML=''; setHero(null);
 }
 $('btn-login').onclick = entrar;
 $('login-senha').addEventListener('keydown', e=>{ if(e.key==='Enter') entrar(); });
 $('btn-sair').onclick = sair;
-$('btn-recarregar').onclick = ()=>{ if(MODULO==='venc'){ carregarTudo(); if(SC_VIS==='saldo') carregarSaldo(); } else if(MODULO==='arr') carregarArrec(true); else if(MODULO==='cons') carregarConsumo(FC.mes); else if(MODULO==='prod') carregarProd(); else if(MODULO==='tee') carregarTEE(); else if(MODULO==='acion') carregarAcion(); else carregarHome(); };
+$('btn-recarregar').onclick = ()=>{ if(MODULO==='venc'){ carregarTudo(); if(SC_VIS==='saldo') carregarSaldo(); } else if(MODULO==='arr') carregarArrec(true); else if(MODULO==='cons') carregarConsumo(FC.mes); else if(MODULO==='prod') carregarProd(); else if(MODULO==='tee') carregarTEE(); else if(MODULO==='acion') carregarAcion(); else if(MODULO==='mov') carregarMov(); else carregarHome(); };
 $('btn-inicio').onclick = ()=>abrirHome();
 
 let MODULO = null, VENC_OK = false, ARR_OK = false;
@@ -1613,6 +1747,7 @@ const HERO = {
   cons:{ t:'Consumo Estratégico · Time GC', p:'Variações de consumo e faturamento do mês: análise por executivo, motivos, prioridade e situação de pagamento das faturas (cruzada automaticamente com a arrecadação).' },
   tee:{ t:'Projeto Tarifa Especial de Esgoto', p:'T.E.E. por onda, segmento e público/privado: comunicados pendentes, prazo de defesa, matrículas aptas, prioridades de virada pelo ciclo de leitura e retorno financeiro mês a mês.' },
   acion:{ t:'Acionamentos · Time GC', p:'OS e matrículas acionadas por mês: performance de cada executivo, visão do cliente com perfil de pagamento (cruzada com a carteira) e painel das visitas em campo.' },
+  mov:{ t:'Movimentação de Carteira · GC Privado', p:'Trajetória de cada matrícula mês a mês (onde estava × onde está e com qual executivo): entradas, saídas, transferências internas, origem e destino, impacto financeiro, processos no Projuris e duplicidades entre carteiras.' },
   arr:{ t:'Arrecadação · Time GC', p:'Valor autenticado por carteira, por executivo, por dia de crédito e visão de qual vencimento foi pago em cada dia.' }
 };
 function setHero(m){ const h = HERO[m||'home']; $('hero-title').textContent = h.t; $('hero-desc').textContent = h.p; $('btn-inicio').style.display = (m && m!=='home') ? '' : 'none'; }
@@ -1624,7 +1759,7 @@ function abrirApp(){
 }
 function abrirHome(){
   MODULO='home'; setHero('home');
-  $('main-area').style.display='none'; $('arr-area').style.display='none'; $('cons-area').style.display='none'; $('prod-area').style.display='none'; $('tee-area').style.display='none'; $('acion-area').style.display='none'; $('home-area').style.display='block';
+  $('main-area').style.display='none'; $('arr-area').style.display='none'; $('cons-area').style.display='none'; $('prod-area').style.display='none'; $('tee-area').style.display='none'; $('acion-area').style.display='none'; $('mov-area').style.display='none'; $('home-area').style.display='block';
   $('hero-meta').innerHTML = `<span class="chip">Usuário: <b>${esc(SESSION&&SESSION.email)}</b></span>`;
   carregarHome();
 }
@@ -1665,6 +1800,10 @@ async function carregarHome(){
     const pend = tm.filter(m=>fz[m.matricula] ? fz[m.matricula]==='Pendente de comunicado' : (!m.notificado && m.tarifa_planilha!=='SIM' && m.apto!=='NÃO')).length;
     $('home-tee-stats').innerHTML = tm.length ? `<div>Matrículas<b>${nf0.format(tm.length)}</b></div><div>Sem comunicado<b>${nf0.format(pend)}</b></div><div>Implementadas<b>${nf0.format(impl)}</b></div>` : '<div>Nenhuma planilha importada ainda</div>';
   }catch(e){ $('home-tee-stats').innerHTML = '<div>Rode o supabase_tee.sql</div>'; }
+  try{
+    const mr = await api('/mov_resumo?select=competencia,carteira,entradas,saidas,carteira_ant&competencia=gte.2026-01&carteira_ant=gt.0&order=competencia.desc&limit=1');
+    $('home-mov-stats').innerHTML = mr.length ? `<div>${movMesNome(mr[0].competencia)}<b>${nf0.format(mr[0].carteira)}</b></div><div>Entradas<b>${nf0.format(mr[0].entradas)}</b></div><div>Saídas<b>${nf0.format(mr[0].saidas)}</b></div>` : '<div>Nenhuma competência processada ainda</div>';
+  }catch(e){ $('home-mov-stats').innerHTML = '<div>Rode o supabase_movimentacao_carteira.sql</div>'; }
 }
 document.querySelectorAll('.mod-card').forEach(c=>c.onclick=()=>abrirModulo(c.dataset.mod));
 function abrirModulo(m){
@@ -1675,6 +1814,8 @@ function abrirModulo(m){
   $('prod-area').style.display = m==='prod' ? 'block' : 'none';
   $('tee-area').style.display = m==='tee' ? 'block' : 'none';
   $('acion-area').style.display = m==='acion' ? 'block' : 'none';
+  $('mov-area').style.display = m==='mov' ? 'block' : 'none';
+  if(m==='mov'){ if(!MOV_OK){ MOV_OK=true; carregarMov(); } else { heroMov(); renderMov(); } }
   if(m==='acion'){ if(!AC_OK){ AC_OK=true; carregarAcion(); } else { heroAcion(); renderAcion(); } }
   if(m==='tee'){ if(!TEE_OK){ TEE_OK=true; carregarTEE(); } else heroTEE(); }
   if(m==='prod'){ if(!PROD_OK){ PROD_OK=true; carregarProd(); } else { heroProd(); renderProdTudo(); } }
@@ -5295,6 +5436,603 @@ $('cl-xls').onclick = ()=>{
   const ge = {}; d.forEach(r=>{ const e=r.executivo||'Sem executivo'; (ge[e]=ge[e]||[]).push(r); });
   XLSX.utils.book_append_sheet(wb, XLSX.utils.json_to_sheet(Object.entries(ge).map(([e,g])=>{ const x=clResumo(g); return { 'Executivo':e, 'Leituras':x.comLeit.length, 'Analisadas':x.an.length+x.semData, 'Pendentes':x.pend.length, 'Tempo médio (dias)':x.med==null?'':+x.med.toFixed(1), '% até 1 dia':x.an.length?+(x.ate1/x.an.length*100).toFixed(1):'' }; })), 'Por executivo');
   XLSX.writeFile(wb, `Leitura_x_Analise_${FC.mes}${$('cl-visao').value?'_'+$('cl-visao').value.replace(/\s+/g,'_'):''}.xlsx`);
+};
+
+/* =====================================================================
+   MOVIMENTAÇÃO DE CARTEIRA · trajetória das matrículas do GC Privado
+   (entradas, saídas, transferências, origem/destino, Projuris, duplicidades)
+   ===================================================================== */
+var MOV_OK = false, MOV_IMPS = [], MOV_RES = [], MOV_COMP = null, MOV_TAB = 'geral', MOV_VAL = 'media';
+var MOV_CACHE = {}, MOV_DUPS = null, MOV_PJ = {}, MOV_EXEC_DET = null, MOV_AN = null, MOV_PJ_LISTAS = {};
+var MOVF = { exec:new Set() };
+var MOV_INICIO = '2026-01';   // análises começam em jan/2026 (dez/2025 é só referência)
+var MOV_TIPOS = { gc_geral:'GC Geral', gc_privado:'GC Privado', projuris:'Projuris' };
+var MOV_TIPO_MOV = { entrada:'Entrada', saida:'Saída', transferencia:'Transferência', permanencia:'Permanência' };
+var MOV_AZ = ['#0B3B60','#1C7EBE','#5BA7D9','#9CCBEB','#2F5F86','#7FB5DD'];
+var MOV_COR_OD = { 'GC Judicial':'#0B3B60', 'GC Público':'#1C7EBE', 'Macro Cluster':'#5BA7D9', 'Sem definição':'#9CCBEB' };
+const movMesNome = c => c ? MESES[+c.slice(5,7)-1].replace(/^./,x=>x.toUpperCase()) + '/' + c.slice(2,4) : '—';
+const movMesCurto = c => c ? MES_CURTO[+c.slice(5,7)-1] + '/' + c.slice(2,4) : '—';
+const movMais = (c, n) => { const d = new Date(Date.UTC(+c.slice(0,4), +c.slice(5,7)-1+n, 1)); return d.toISOString().slice(0,7); };
+const movEx = v => (v==null || !String(v).trim()) ? 'Sem executivo' : String(v).trim();
+const movCliKey = v => v ? norm(v).toUpperCase() : null;
+const movFat = r => +(MOV_VAL==='media' ? r.fat_media : r.fat_ult) || 0;
+const movArr = r => +(MOV_VAL==='media' ? r.arrec_media : r.arrec_ult) || 0;
+const movSel = ex => !MOVF.exec.size || MOVF.exec.has(movEx(ex));
+
+/* ---------- abas ---------- */
+document.querySelectorAll('#tabs-mov button').forEach(b=>b.onclick=()=>{
+  MOV_TAB = b.dataset.mv;
+  document.querySelectorAll('#tabs-mov button').forEach(x=>x.classList.toggle('active', x===b));
+  document.querySelectorAll('#mov-area .mvview').forEach(s=>s.classList.toggle('active', s.id===(MOV_TAB==='exec'?'mv-exec-v':'mv-'+MOV_TAB)));
+  $('mv-filtros').style.display = MOV_TAB==='imp' ? 'none' : 'flex';
+  if(MOV_TAB==='imp') renderMovImp(); else renderMov();
+});
+
+/* ---------- carga ---------- */
+async function carregarMov(){
+  $('mv-loading').style.display='block'; $('mv-loading').textContent='Carregando movimentação…'; $('mv-vazio').style.display='none';
+  try{
+    const [imps, res] = await Promise.all([
+      api('/mov_importacoes?select=*&order=id.desc&limit=300'),
+      api('/mov_resumo?select=*&order=competencia')
+    ]);
+    MOV_IMPS = imps || []; MOV_RES = res || []; MOV_CACHE = {}; MOV_DUPS = null; MOV_PJ = {};
+    const comps = movComps();
+    if(!MOV_COMP || !comps.includes(MOV_COMP)) MOV_COMP = comps[comps.length-1] || null;
+    $('mv-comp').innerHTML = comps.slice().reverse().map(c=>`<option value="${c}">${movMesNome(c)}</option>`).join('') || '<option value="">—</option>';
+    if(MOV_COMP) $('mv-comp').value = MOV_COMP;
+    if(MOV_COMP) await movCarregarComp(MOV_COMP);
+    $('mv-loading').style.display='none';
+    if(!MOV_COMP) $('mv-vazio').style.display='block';
+    montarFiltrosMov(); heroMov(); renderMov(); renderMovImp();
+  }catch(e){
+    $('mv-loading').style.display='block';
+    $('mv-loading').textContent = 'Erro ao carregar: ' + e.message + (/mov_|schema cache/i.test(e.message) ? ' — rode o supabase_movimentacao_carteira.sql no Supabase.' : '');
+  }
+}
+// competências analisáveis: a partir de jan/2026, com carteira e comparação com a anterior
+function movComps(){ return MOV_RES.filter(r=>r.competencia>=MOV_INICIO && r.carteira && r.carteira_ant).map(r=>r.competencia); }
+function movResumo(c){ return MOV_RES.find(r=>r.competencia===c) || null; }
+// paginação em paralelo (lotes de 1.000, 6 por vez)
+async function movAll(path, total){
+  if(!total) return apiAll(path);
+  const sep = path.includes('?') ? '&' : '?', offs = []; for(let o=0; o<total+1000; o+=1000) offs.push(o);
+  const out = [];
+  for(let i=0;i<offs.length;i+=6){
+    const pags = await Promise.all(offs.slice(i,i+6).map(o=>api(path + sep + 'limit=1000&offset=' + o)));
+    pags.forEach(p=>out.push(...p));
+    if(pags[pags.length-1].length < 1000) break;
+  }
+  return out;
+}
+function movRefProjuris(c){
+  const cs = [...new Set(MOV_IMPS.filter(i=>i.tipo==='projuris' && i.status==='ok' && !i.substituida_em).map(i=>i.competencia))].sort();
+  if(!cs.length) return null;
+  const ant = cs.filter(x=>x<=c); return ant.length ? ant[ant.length-1] : cs[0];
+}
+async function movCarregarComp(c){
+  if(MOV_CACHE[c]) return MOV_CACHE[c];
+  const r = movResumo(c), ant = movMais(c,-1), ra = movResumo(ant);
+  const sel = 'matricula,cliente,executivo,fat_media,arrec_media,fat_ult,arrec_ult,fonte';
+  const ref = movRefProjuris(c);
+  const [cart, cartAnt, movs, dups, pj] = await Promise.all([
+    movAll(`/mov_carteira?select=${sel}&competencia=eq.${c}&order=matricula`, r && r.carteira),
+    movAll(`/mov_carteira?select=${sel}&competencia=eq.${ant}&order=matricula`, (r && r.carteira_ant) || (ra && ra.carteira)),
+    apiAll(`/mov_movimentacoes?select=*&competencia=eq.${c}&order=matricula`),
+    MOV_DUPS ? Promise.resolve(MOV_DUPS) : apiAll('/mov_duplicidades?select=*&order=competencia,matricula'),
+    ref && !MOV_PJ[ref] ? apiAll(`/mov_projuris?select=*&competencia=eq.${ref}&order=matricula,numero_processo`) : Promise.resolve(null)
+  ]);
+  MOV_DUPS = dups;
+  if(ref && pj){ const m = {}; pj.forEach(p=>{ (m[p.matricula]=m[p.matricula]||[]).push(p); }); MOV_PJ[ref] = m; }
+  const idx = {}; cart.forEach(x=>idx[x.matricula]=x); const idxA = {}; cartAnt.forEach(x=>idxA[x.matricula]=x);
+  const movIdx = {}; movs.forEach(m=>{ if(m.tipo!=='saida') movIdx[m.matricula] = m; });
+  MOV_CACHE[c] = { c, ant, cart, cartAnt, idx, idxA, movs, movIdx, ref };
+  return MOV_CACHE[c];
+}
+function heroMov(){
+  if(MODULO!=='mov') return;
+  const r = movResumo(MOV_COMP);
+  $('hero-meta').innerHTML = r
+    ? `<span class="chip">Competência <b>${movMesNome(r.competencia)}</b> × ${movMesNome(r.anterior)}</span><span class="chip"><b>${nf0.format(r.carteira)}</b> matrículas na carteira</span><span class="chip">Entradas <b>${nf0.format(r.entradas)}</b> · Saídas <b>${nf0.format(r.saidas)}</b></span><span class="chip">Usuário: <b>${esc(SESSION&&SESSION.email)}</b></span>`
+    : '<span class="chip">Nenhuma competência processada</span>';
+}
+
+/* ---------- filtros ---------- */
+function montarFiltrosMov(){
+  const D = MOV_CACHE[MOV_COMP], box = $('mv-exec'), pop = box.querySelector('.multi-pop'), t = 'Todos os executivos';
+  const ops = D ? [...new Set([...D.cart.map(r=>movEx(r.executivo)), ...D.cartAnt.map(r=>movEx(r.executivo))])].sort((a,b)=>a.localeCompare(b,'pt-BR')) : [];
+  MOVF.exec = new Set([...MOVF.exec].filter(v=>ops.includes(v)));
+  const txt = () => !MOVF.exec.size ? t : MOVF.exec.size===1 ? [...MOVF.exec][0] : MOVF.exec.size + ' selecionados';
+  pop.innerHTML = `<label class="todos"><input type="checkbox" data-todos="1" ${MOVF.exec.size?'':'checked'}>${t}</label>` + ops.map(o=>`<label><input type="checkbox" value="${esc(o)}" ${MOVF.exec.has(o)?'checked':''}>${esc(o)}</label>`).join('');
+  box.querySelector('.multi-txt').textContent = txt();
+  pop.querySelectorAll('input').forEach(cb=>cb.onchange=()=>{
+    if(cb.dataset.todos) MOVF.exec.clear(); else { cb.checked ? MOVF.exec.add(cb.value) : MOVF.exec.delete(cb.value); if(MOVF.exec.size===ops.length) MOVF.exec.clear(); }
+    pop.querySelectorAll('input').forEach(x=>x.checked = x.dataset.todos ? !MOVF.exec.size : MOVF.exec.has(x.value));
+    box.querySelector('.multi-txt').textContent = txt(); MOV_EXEC_DET = null; renderMov();
+  });
+  box.querySelector('.multi-btn').onclick = e=>{ e.stopPropagation(); const ab=box.classList.contains('open'); document.querySelectorAll('.multi').forEach(m=>m.classList.remove('open')); if(!ab) box.classList.add('open'); };
+  pop.onclick = e=>e.stopPropagation();
+}
+document.addEventListener('click', ()=>document.querySelectorAll('.mv-multi').forEach(m=>m.classList.remove('open')));
+function movSetExec(lista){ MOVF.exec = new Set(lista); MOV_EXEC_DET = null; montarFiltrosMov(); renderMov(); }
+$('mv-limpar').onclick = ()=>movSetExec([]);
+$('mv-comp').onchange = async ()=>{ MOV_COMP = $('mv-comp').value; $('mv-loading').style.display='block'; try{ await movCarregarComp(MOV_COMP); } catch(e){ toast('Erro: '+e.message, true); } $('mv-loading').style.display='none'; montarFiltrosMov(); heroMov(); renderMov(); };
+$('mv-val').onchange = ()=>{ MOV_VAL = $('mv-val').value; renderMov(); };
+async function movAbrirComp(c){ $('mv-comp').value = c; await $('mv-comp').onchange(); window.scrollTo({ top: $('mov-area').offsetTop - 10, behavior:'smooth' }); }
+
+/* ---------- dados da competência com o filtro de executivo ---------- */
+function movDados(){
+  const D = MOV_CACHE[MOV_COMP]; if(!D) return null;
+  const cart = D.cart.filter(r=>movSel(r.executivo)), cartAnt = D.cartAnt.filter(r=>movSel(r.executivo));
+  const ent = D.movs.filter(m=>m.tipo==='entrada' && movSel(m.executivo_atual));
+  const sai = D.movs.filter(m=>m.tipo==='saida' && movSel(m.executivo_anterior));
+  const trRec = D.movs.filter(m=>m.tipo==='transferencia' && movSel(m.executivo_atual));
+  const trReal = D.movs.filter(m=>m.tipo==='transferencia' && movSel(m.executivo_anterior));
+  const tr = D.movs.filter(m=>m.tipo==='transferencia' && (movSel(m.executivo_atual) || movSel(m.executivo_anterior)));
+  const mov = new Set([...ent, ...trRec].map(m=>m.matricula));
+  const perm = cart.filter(r=>!mov.has(r.matricula));
+  return { D, cart, cartAnt, ent, sai, trRec, trReal, tr, perm };
+}
+const movSomaF = a => a.reduce((s,r)=>s+movFat(r),0), movSomaA = a => a.reduce((s,r)=>s+movArr(r),0);
+const movCli = a => new Set(a.map(r=>movCliKey(r.cliente)).filter(Boolean)).size;
+function movPjDe(m){ const D = MOV_CACHE[MOV_COMP]; const p = D && D.ref && MOV_PJ[D.ref]; return (p && p[m]) || []; }
+// linha padrão do analítico
+function movLinha(r, tipo){
+  const D = MOV_CACHE[MOV_COMP], pj = movPjDe(r.matricula);
+  const t = tipo || r.tipo, ex_ant = t==='entrada' ? null : (r.executivo_anterior!==undefined ? r.executivo_anterior : (D.idxA[r.matricula]||{}).executivo);
+  const ex_atu = t==='saida' ? null : (r.executivo_atual!==undefined ? r.executivo_atual : r.executivo);
+  return { matricula:r.matricula, cliente:r.cliente || (D.idx[r.matricula]||D.idxA[r.matricula]||{}).cliente || '', movimento:MOV_TIPO_MOV[t]||t||'', od:r.origem_destino||'',
+    ex_ant:ex_ant==null?'':movEx(ex_ant), ex_atu:ex_atu==null?'':movEx(ex_atu), fat:movFat(r), arr:movArr(r),
+    fat_media:r.fat_media==null?null:+r.fat_media, arrec_media:r.arrec_media==null?null:+r.arrec_media, fat_ult:r.fat_ult==null?null:+r.fat_ult, arrec_ult:r.arrec_ult==null?null:+r.arrec_ult,
+    dup:r.duplicidade||'', proc:pj.length, proc_at:pj.filter(p=>p.ativo).length };
+}
+function movKpi(cls, l, v, h, k){ return `<div class="kpi ${cls}${k?'':' nolink'}" ${k?`data-mv-k="${k}"`:''}><div class="label">${l}</div><div class="value">${v}</div><div class="hint">${h}</div></div>`; }
+const movSgn = v => (v>0?'+':'') + nf0.format(v);
+function movFiltroTxt(){ return MOVF.exec.size ? (MOVF.exec.size===1 ? [...MOVF.exec][0] : MOVF.exec.size + ' executivos') : 'carteira toda'; }
+function movValTxt(){ if(MOV_VAL==='media') return 'média 6 meses'; return 'último mês da planilha (' + movMesCurto(movMais(MOV_COMP,-1)) + ')'; }
+
+/* ---------- render ---------- */
+function renderMov(){
+  if(!MOV_OK) return;
+  const D = MOV_CACHE[MOV_COMP], r = movResumo(MOV_COMP);
+  if(!D || !r){ ['mv-geral','mv-exec-v','mv-jud','mv-dup'].forEach(id=>$(id).style.visibility = 'hidden'); return; }
+  ['mv-geral','mv-exec-v','mv-jud','mv-dup'].forEach(id=>$(id).style.visibility = '');
+  const q = i => i ? new Date(i.importado_em).toLocaleDateString('pt-BR',{day:'2-digit',month:'2-digit'}) : null;
+  const imp = (t,c) => MOV_IMPS.find(i=>i.tipo===t && i.competencia===c && i.status==='ok' && !i.substituida_em);
+  const fonte = c => { const g = imp('gc_geral',c), p = imp('gc_privado',c); return `${movMesNome(c)}: GC Geral ${g?'<b>✓</b>':'<b>—</b>'} · GC Privado ${p?'<b>✓</b>':'<b>—</b>'}`; };
+  $('mv-fonte').innerHTML = `${fonte(MOV_COMP)} &nbsp;|&nbsp; ${fonte(D.ant)} &nbsp;|&nbsp; Projuris de referência: <b>${D.ref?movMesNome(D.ref):'não importado'}</b> · Valores: <b>${movValTxt()}</b>. Contagens e somas sempre por matrícula distinta.`;
+  if(MOV_TAB==='geral') renderMovGeral(); else if(MOV_TAB==='exec') renderMovExec(); else if(MOV_TAB==='jud') renderMovJud(); else if(MOV_TAB==='dup') renderMovDup();
+}
+
+function movBars(el, itens, total, onClick){
+  const max = Math.max(1, ...itens.map(i=>i.n));
+  $(el).innerHTML = itens.map((i,n)=>`<div class="mv-row" data-i="${n}"><div title="${esc(i.nome)}" style="overflow:hidden;text-overflow:ellipsis;white-space:nowrap"><b>${esc(i.nome)}</b></div><div class="mv-track"><div class="mv-fill" style="width:${i.n/max*100}%;background:${i.cor||MOV_AZ[n%MOV_AZ.length]}"></div></div><div class="mv-val">${nf0.format(i.n)} <small>· ${pct(i.n,total)} · fat. ${brlC(i.fat||0)}</small></div></div>`).join('') || '<div class="faint">Nenhuma matrícula.</div>';
+  $(el).querySelectorAll('.mv-row').forEach(d=>d.onclick=()=>onClick(itens[+d.dataset.i]));
+}
+function movOD(lista){ const ordem = ['GC Judicial','GC Público','Macro Cluster','Sem definição'];
+  return Object.entries(grupo(lista,'origem_destino')).map(([k,g])=>({ nome:k, n:g.length, g, fat:movSomaF(g), cor:MOV_COR_OD[k] }))
+    .sort((a,b)=>(ordem.indexOf(a.nome)<0?9:ordem.indexOf(a.nome))-(ordem.indexOf(b.nome)<0?9:ordem.indexOf(b.nome))); }
+
+function renderMovGeral(){
+  const X = movDados(), r = movResumo(MOV_COMP), c = MOV_COMP, a = X.D.ant;
+  const saldo = X.cart.length - X.cartAnt.length;
+  $('mv-g-sub').innerHTML = `${movMesNome(c)} comparado com ${movMesNome(a)} · ${esc(movFiltroTxt())}. Cada matrícula é classificada pela trajetória: onde estava no mês anterior × onde está agora e com qual executivo. Clique em qualquer indicador para ver as matrículas.`;
+  const fe = movSomaF(X.ent), fs = movSomaF(X.sai);
+  $('mv-g-kpis').innerHTML =
+    movKpi('navy','Carteira atual', nf0.format(X.cart.length), `matrículas · anterior ${nf0.format(X.cartAnt.length)}`, 'cart') +
+    movKpi('navy','Clientes', nf0.format(movCli(X.cart)), `distintos · anterior ${nf0.format(movCli(X.cartAnt))}`, 'cart') +
+    movKpi('water','Entradas', nf0.format(X.ent.length), `fat. ${brlC(fe)}`, 'ent') +
+    movKpi('sky','Saídas', nf0.format(X.sai.length), `fat. ${brlC(fs)}`, 'sai') +
+    movKpi(saldo<0?'rose':'navy','Saldo', movSgn(saldo), MOVF.exec.size ? 'carteira atual − anterior (inclui transferências)' : 'entradas − saídas', 'saldo') +
+    movKpi('water','Transferências internas', nf0.format(X.tr.length), `troca de executivo · fat. ${brlC(movSomaF(X.tr))}`, 'tr');
+  const av = (r.avisos||[]).map(t=>`<div class="callout amber"><svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2"><path d="M12 9v4M12 17h.01"/><circle cx="12" cy="12" r="9"/></svg><div>${esc(t)}</div></div>`).join('');
+  const dupP = (MOV_DUPS||[]).filter(d=>d.competencia===c && d.envolve_privado && movSel((X.D.idx[d.matricula]||{}).executivo));
+  $('mv-g-avisos').innerHTML = av + (dupP.length ? `<div class="callout mv-alerta" id="mv-g-dupal"><svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2"><path d="M12 9v4M12 17h.01"/><path d="M10.3 3.9 1.8 18a2 2 0 0 0 1.7 3h17a2 2 0 0 0 1.7-3L13.7 3.9a2 2 0 0 0-3.4 0z"/></svg><div><b>${nf0.format(dupP.length)} matrículas do GC Privado também estão em outra carteira</b> em ${movMesNome(c)} (mantidas no GC Privado). Clique para ver a lista — detalhe na aba Duplicidades.</div></div>` : '');
+  if($('mv-g-dupal')) $('mv-g-dupal').onclick = ()=>movAnalitico('GC Privado em duplicidade · ' + movMesNome(c), dupP.map(d=>({ ...movLinha({ ...(X.D.idx[d.matricula]||{matricula:d.matricula}) }, 'permanencia'), movimento:'Duplicidade', dup:d.frentes })));
+  document.querySelectorAll('#mv-g-kpis [data-mv-k]').forEach(k=>k.onclick=()=>movAbrirK(k.dataset.mvK, X));
+  movBars('mv-g-orig', movOD(X.ent), X.ent.length, i=>movAnalitico(`Entradas de ${movMesNome(c)} · origem ${i.nome}`, i.g.map(m=>movLinha(m))));
+  movBars('mv-g-dest', movOD(X.sai), X.sai.length, i=>movAnalitico(`Saídas de ${movMesNome(c)} · destino ${i.nome}`, i.g.map(m=>movLinha(m))));
+  // faturamento e arrecadação
+  const grupos = [['cartAnt','Carteira anterior (' + movMesCurto(a) + ')', X.cartAnt], ['cart','Carteira atual (' + movMesCurto(c) + ')', X.cart], ['ent','Entradas', X.ent], ['sai','Saídas', X.sai], ['tr','Transferências internas', X.tr], ['perm','Permanências (mesmo executivo)', X.perm]];
+  $('mv-g-fin-sub').innerHTML = `Valores por matrícula (${movValTxt()}): entradas e transferências com os valores de ${movMesNome(c)}; saídas com os valores de ${movMesNome(a)}. Clique na linha para ver as matrículas.`;
+  $('mv-g-fin').innerHTML = grupos.map(([k,l,g])=>{ const f = movSomaF(g), ar = movSomaA(g);
+    return `<tr class="sc-click" data-mv-k="${k}"><td><b>${l}</b></td><td class="num">${nf0.format(g.length)}</td><td class="num">${nf0.format(movCli(g))}</td><td class="num"><b>${brl(f)}</b></td><td class="num">${brl(g.length?f/g.length:0)}</td><td class="num"><b>${brl(ar)}</b></td><td class="num">${brl(g.length?ar/g.length:0)}</td><td class="num">${pct(ar,f)}</td></tr>`; }).join('');
+  document.querySelectorAll('#mv-g-fin [data-mv-k]').forEach(k=>k.onclick=()=>movAbrirK(k.dataset.mvK, X));
+  // evolução (carteira toda)
+  const ev = MOV_RES.filter(x=>x.competencia>=MOV_INICIO && x.carteira_ant);
+  $('mv-g-evo').innerHTML = ev.map(x=>`<tr class="sc-click${x.competencia===c?' mv-sel':''}" data-c="${x.competencia}"><td><b>${movMesNome(x.competencia)}</b></td><td class="num">${nf0.format(x.carteira)}</td><td class="num">${nf0.format(x.entradas)}</td><td class="num">${nf0.format(x.saidas)}</td><td class="num">${movSgn(x.entradas-x.saidas)}</td><td class="num">${nf0.format(x.transferencias)}</td><td class="num">${x.dup_privado?`<span class="badge b-rose">${nf0.format(x.dup_privado)}</span>`:'0'}</td></tr>`).join('') || '<tr class="empty-row"><td colspan="7">Sem competências.</td></tr>';
+  document.querySelectorAll('#mv-g-evo tr[data-c]').forEach(tr=>tr.onclick=()=>movAbrirComp(tr.dataset.c));
+  if(window.Chart){ const id='mv-ch-evo'; CHARTS[id] && CHARTS[id].destroy();
+    CHARTS[id] = new Chart($(id), { type:'bar', data:{ labels:ev.map(x=>movMesCurto(x.competencia)), datasets:[
+      { label:'Entradas', data:ev.map(x=>x.entradas), backgroundColor:'#1C7EBE', borderRadius:5 },
+      { label:'Saídas', data:ev.map(x=>x.saidas), backgroundColor:'#0B3B60', borderRadius:5 },
+      { label:'Transferências', data:ev.map(x=>x.transferencias), backgroundColor:'#9CCBEB', borderRadius:5 } ] },
+      options:{ maintainAspectRatio:false, plugins:{ legend:{ position:'bottom' }, datalabels:{ display:ctx=>ctx.dataset.data[ctx.dataIndex]>0, anchor:'end', align:'end', color:'#0B3B60', font:{ weight:'bold', size:10 }, formatter:v=>nf0.format(v) } },
+        scales:{ y:{ beginAtZero:true, grace:'12%', grid:{ color:'#EEF3F6' } }, x:{ grid:{ display:false } } } } }); }
+}
+// abre o analítico de um indicador
+function movAbrirK(k, X, ex){
+  const c = MOV_COMP, sufixo = ex ? ' · ' + ex : (MOVF.exec.size ? ' · ' + movFiltroTxt() : '');
+  const L = {
+    cart: ()=>['Carteira atual · ' + movMesNome(c), X.cart.map(r=>{ const m = X.D.movIdx[r.matricula]; return movLinha(m ? { ...r, ...m } : r, m ? m.tipo : 'permanencia'); })],
+    cartAnt: ()=>['Carteira anterior · ' + movMesNome(X.D.ant), X.cartAnt.map(r=>({ ...movLinha({ ...r, executivo_anterior:r.executivo, executivo_atual:(X.D.idx[r.matricula]||{}).executivo ?? null }, X.D.idx[r.matricula] ? 'permanencia' : 'saida'), movimento: X.D.idx[r.matricula] ? 'Continua no GC Privado' : 'Saiu' }))],
+    ent: ()=>['Entradas · ' + movMesNome(c), X.ent.map(m=>movLinha(m))],
+    sai: ()=>['Saídas · ' + movMesNome(c), X.sai.map(m=>movLinha(m))],
+    tr: ()=>['Transferências internas · ' + movMesNome(c), X.tr.map(m=>movLinha(m))],
+    trRec: ()=>['Transferências recebidas · ' + movMesNome(c), X.trRec.map(m=>movLinha(m))],
+    trReal: ()=>['Transferências realizadas · ' + movMesNome(c), X.trReal.map(m=>movLinha(m))],
+    perm: ()=>['Permanências (mesmo executivo) · ' + movMesNome(c), X.perm.map(r=>movLinha(r,'permanencia'))],
+    saldo: ()=>['Movimentações que formam o saldo · ' + movMesNome(c), [...X.ent, ...X.sai, ...(MOVF.exec.size||ex ? [...X.trRec, ...X.trReal.filter(m=>!X.trRec.includes(m))] : [])].map(m=>movLinha(m))]
+  }[k];
+  if(!L) return; const [t, linhas] = L(); movAnalitico(t + sufixo, linhas);
+}
+
+/* ---------- por executivo ---------- */
+function movPorExec(X){
+  const execs = [...new Set([...X.cart, ...X.cartAnt].map(r=>movEx(r.executivo)))].sort((a,b)=>a.localeCompare(b,'pt-BR'));
+  return execs.map(e=>{
+    const f = r => movEx(r.executivo)===e;
+    const o = { e, ant:X.cartAnt.filter(f), atu:X.cart.filter(f), ent:X.ent.filter(m=>movEx(m.executivo_atual)===e), sai:X.sai.filter(m=>movEx(m.executivo_anterior)===e),
+      rec:X.trRec.filter(m=>movEx(m.executivo_atual)===e), real:X.trReal.filter(m=>movEx(m.executivo_anterior)===e) };
+    o.saldo = o.atu.length - o.ant.length;
+    o.impF = movSomaF(o.ent) + movSomaF(o.rec) - movSomaF(o.sai) - movSomaF(o.real);
+    o.impA = movSomaA(o.ent) + movSomaA(o.rec) - movSomaA(o.sai) - movSomaA(o.real);
+    return o; });
+}
+function renderMovExec(){
+  const X = movDados(), c = MOV_COMP, lista = movPorExec(X);
+  $('mv-e-sub').innerHTML = `${movMesNome(c)} × ${movMesNome(X.D.ant)} · ${esc(movFiltroTxt())}. Impacto = entradas + transferências recebidas − saídas − transferências realizadas (${movValTxt()}). Clique nos números para ver as matrículas e no nome para o detalhamento.`;
+  const cel = (arr, e, k) => arr.length ? `<td class="num mv-n" data-e="${esc(e)}" data-k="${k}">${nf0.format(arr.length)}</td>` : '<td class="num mv-z">0</td>';
+  const sg = v => `<span class="${v<0?'delta-up':v>0?'ac-up':'delta-zero'}">${v>0?'+':''}${v<0?'−':''}${brlC(Math.abs(v))}</span>`;
+  const tot = { ant:X.cartAnt, atu:X.cart, ent:X.ent, sai:X.sai, rec:X.trRec, real:X.trReal };
+  $('mv-e-tab').innerHTML = lista.map(o=>`<tr class="${MOV_EXEC_DET===o.e?'mv-sel':''}"><td><a href="#" class="mv-e-link" data-e="${esc(o.e)}"><b>${esc(o.e)}</b></a></td>${cel(o.ant,o.e,'cartAnt')}${cel(o.ent,o.e,'ent')}${cel(o.sai,o.e,'sai')}${cel(o.rec,o.e,'trRec')}${cel(o.real,o.e,'trReal')}${cel(o.atu,o.e,'cart')}<td class="num"><b>${movSgn(o.saldo)}</b></td><td class="num">${brlC(movSomaF(o.atu))}</td><td class="num">${sg(o.impF)}</td><td class="num">${sg(o.impA)}</td></tr>`).join('')
+    + (lista.length ? `<tr class="total"><td>Total</td>${['ant','ent','sai','rec','real','atu'].map(k=>`<td class="num mv-n" data-e="" data-k="${{ant:'cartAnt',atu:'cart',ent:'ent',sai:'sai',rec:'trRec',real:'trReal'}[k]}">${nf0.format(tot[k].length)}</td>`).join('')}<td class="num">${movSgn(X.cart.length-X.cartAnt.length)}</td><td class="num">${brlC(movSomaF(X.cart))}</td><td class="num">${sg(lista.reduce((s,o)=>s+o.impF,0))}</td><td class="num">${sg(lista.reduce((s,o)=>s+o.impA,0))}</td></tr>` : '<tr class="empty-row"><td colspan="11">Sem dados.</td></tr>');
+  document.querySelectorAll('#mv-e-tab td.mv-n').forEach(td=>td.onclick=()=>{ const e = td.dataset.e;
+    if(!e) return movAbrirK(td.dataset.k, X);
+    const o = lista.find(x=>x.e===e), Y = { ...X, cartAnt:o.ant, cart:o.atu, ent:o.ent, sai:o.sai, trRec:o.rec, trReal:o.real, tr:[...o.rec, ...o.real] };
+    movAbrirK(td.dataset.k, Y, e); });
+  document.querySelectorAll('.mv-e-link').forEach(a=>a.onclick=ev=>{ ev.preventDefault(); MOV_EXEC_DET = a.dataset.e; renderMovExec(); $('mv-e-det').scrollIntoView({ behavior:'smooth', block:'start' }); });
+  const det = MOV_EXEC_DET || (MOVF.exec.size===1 ? [...MOVF.exec][0] : null), o = det && lista.find(x=>x.e===det);
+  if(!o){ $('mv-e-det').innerHTML = '<div class="card"><p class="sub" style="margin:0">Clique no nome de um executivo (ou filtre um só) para ver origens, destinos, de quem recebeu e para quem passou matrículas, e o detalhamento das movimentadas.</p></div>'; return; }
+  const grp = (arr, campo) => Object.entries(grupo(arr, m=>movEx(m[campo]))).map(([k,g])=>({ nome:k, n:g.length, g, fat:movSomaF(g) })).sort((a,b)=>b.n-a.n);
+  const movs = [...o.ent, ...o.sai, ...o.rec, ...o.real];
+  $('mv-e-det').innerHTML = `<div class="card"><div class="card-head"><div><h2>${esc(o.e)} · ${movMesNome(c)}</h2><p class="sub">Carteira ${nf0.format(o.ant.length)} → ${nf0.format(o.atu.length)} (${movSgn(o.saldo)}) · faturamento ${brlC(movSomaF(o.ant))} → ${brlC(movSomaF(o.atu))} · arrecadação ${brlC(movSomaA(o.ant))} → ${brlC(movSomaA(o.atu))}</p></div><button class="btn btn-ghost btn-sm" id="mv-e-det-xls">Baixar movimentadas (Excel)</button></div>
+      <div class="kpi-row k6" id="mv-e-det-k"></div></div>
+    <div class="two-col">
+      <div class="card"><h2>Entradas por origem</h2><div class="mv-bars" id="mv-e-o"></div></div>
+      <div class="card"><h2>Saídas por destino</h2><div class="mv-bars" id="mv-e-d"></div></div>
+    </div>
+    <div class="two-col">
+      <div class="card"><h2>Transferências recebidas · de quem</h2><div class="mv-bars" id="mv-e-r"></div></div>
+      <div class="card"><h2>Transferências realizadas · para quem</h2><div class="mv-bars" id="mv-e-p"></div></div>
+    </div>
+    <div class="card"><h2>Matrículas movimentadas</h2><p class="sub">${nf0.format(movs.length)} movimentações${movs.length>300?' · mostrando 300 (o Excel traz todas)':''}.</p>
+      <div class="tablewrap scroll"><table><thead><tr><th>Matrícula</th><th>Cliente</th><th>Movimento</th><th>Origem / destino</th><th>De</th><th>Para</th><th class="num">Faturamento</th><th class="num">Arrecadação</th><th class="num">Processos ativos</th></tr></thead><tbody id="mv-e-lista"></tbody></table></div></div>`;
+  const Y = { ...X, cartAnt:o.ant, cart:o.atu, ent:o.ent, sai:o.sai, trRec:o.rec, trReal:o.real, tr:[...o.rec, ...o.real] };
+  $('mv-e-det-k').innerHTML = movKpi('navy','Carteira atual', nf0.format(o.atu.length), `anterior ${nf0.format(o.ant.length)}`, 'cart') + movKpi('water','Entradas', nf0.format(o.ent.length), `fat. ${brlC(movSomaF(o.ent))}`, 'ent')
+    + movKpi('sky','Saídas', nf0.format(o.sai.length), `fat. ${brlC(movSomaF(o.sai))}`, 'sai') + movKpi('water','Transf. recebidas', nf0.format(o.rec.length), `fat. ${brlC(movSomaF(o.rec))}`, 'trRec')
+    + movKpi('sky','Transf. realizadas', nf0.format(o.real.length), `fat. ${brlC(movSomaF(o.real))}`, 'trReal') + movKpi(o.impF<0?'rose':'navy','Impacto financeiro', (o.impF<0?'−':'+') + brlC(Math.abs(o.impF)), `faturamento · arrecadação ${(o.impA<0?'−':'+') + brlC(Math.abs(o.impA))}`, 'saldo');
+  document.querySelectorAll('#mv-e-det-k [data-mv-k]').forEach(k=>k.onclick=()=>movAbrirK(k.dataset.mvK, Y, o.e));
+  movBars('mv-e-o', movOD(o.ent), o.ent.length, i=>movAnalitico(`Entradas · ${o.e} · origem ${i.nome}`, i.g.map(m=>movLinha(m))));
+  movBars('mv-e-d', movOD(o.sai), o.sai.length, i=>movAnalitico(`Saídas · ${o.e} · destino ${i.nome}`, i.g.map(m=>movLinha(m))));
+  movBars('mv-e-r', grp(o.rec,'executivo_anterior'), o.rec.length, i=>movAnalitico(`Transferências de ${i.nome} para ${o.e}`, i.g.map(m=>movLinha(m))));
+  movBars('mv-e-p', grp(o.real,'executivo_atual'), o.real.length, i=>movAnalitico(`Transferências de ${o.e} para ${i.nome}`, i.g.map(m=>movLinha(m))));
+  const lin = movs.map(m=>({ ...movLinha(m), movimento: m.tipo==='transferencia' ? (movEx(m.executivo_atual)===o.e ? 'Transf. recebida' : 'Transf. realizada') : MOV_TIPO_MOV[m.tipo] }));
+  $('mv-e-lista').innerHTML = lin.slice(0,300).map(movTr).join('') || '<tr class="empty-row"><td colspan="9">Nenhuma movimentação.</td></tr>';
+  $('mv-e-det-xls').onclick = ()=>movXls(`Movimentacao_${o.e.replace(/\s+/g,'_')}_${c}`, lin);
+}
+function movTr(l){ return `<tr><td><b>${l.matricula}</b>${l.dup?' <span class="badge b-rose" title="'+esc(l.dup)+'">duplicada</span>':''}</td><td class="cli" title="${esc(l.cliente)}">${esc(l.cliente)}</td><td>${esc(l.movimento)}</td><td>${esc(l.od)}</td><td>${esc(l.ex_ant)}</td><td>${esc(l.ex_atu)}</td><td class="num">${brl(l.fat)}</td><td class="num">${brl(l.arr)}</td><td class="num">${l.proc_at?`<b>${l.proc_at}</b>`:'<span class="faint">0</span>'}${l.proc>l.proc_at?` <small class="muted">/ ${l.proc}</small>`:''}</td></tr>`; }
+
+/* ---------- analítico (modal) + Excel ---------- */
+function movAnalitico(titulo, linhas){
+  MOV_AN = { titulo, linhas: linhas.slice().sort((a,b)=>b.fat-a.fat || a.matricula-b.matricula) };
+  $('mv-an-tit').textContent = titulo; $('mv-an-busca').value = '';
+  $('mv-an-th').innerHTML = '<tr><th>Matrícula</th><th>Cliente</th><th>Movimento</th><th>Origem / destino</th><th>Executivo anterior</th><th>Executivo atual</th><th class="num">Faturamento</th><th class="num">Arrecadação</th><th class="num">Processos ativos</th></tr>';
+  movAnRender(); $('modal-mov').classList.add('open');
+}
+function movAnRender(){
+  const q = norm($('mv-an-busca').value), l = q ? MOV_AN.linhas.filter(x=>String(x.matricula).includes(q) || norm(x.cliente).includes(q) || norm(x.ex_ant).includes(q) || norm(x.ex_atu).includes(q)) : MOV_AN.linhas, N = 500;
+  $('mv-an-sub').innerHTML = `<b>${nf0.format(l.length)}</b> matrículas · ${nf0.format(movCli(l))} clientes · faturamento ${brlC(l.reduce((s,x)=>s+x.fat,0))} · arrecadação ${brlC(l.reduce((s,x)=>s+x.arr,0))} <span class="faint">(${movValTxt()})</span>`;
+  $('mv-an-tb').innerHTML = l.slice(0,N).map(movTr).join('') || '<tr class="empty-row"><td colspan="9">Nenhuma matrícula.</td></tr>';
+  $('mv-an-info').textContent = l.length > N ? `Mostrando ${N} de ${nf0.format(l.length)} — o Excel traz todas.` : '';
+}
+$('mv-an-busca').oninput = ()=>{ clearTimeout(movAnRender._t); movAnRender._t = setTimeout(movAnRender, 200); };
+$('mv-an-fechar').onclick = ()=>$('modal-mov').classList.remove('open');
+$('modal-mov').onclick = e=>{ if(e.target.id==='modal-mov') $('modal-mov').classList.remove('open'); };
+document.addEventListener('keydown', e=>{ if(e.key==='Escape') $('modal-mov').classList.remove('open'); });
+$('mv-an-xls').onclick = ()=>{ if(MOV_AN) movXls(MOV_AN.titulo.replace(/[^\wÀ-ú]+/g,'_').replace(/_+$/,''), MOV_AN.linhas); };
+function movXls(nome, linhas){
+  const fu = movMesCurto(movMais(MOV_COMP,-1));
+  const dados = linhas.map(l=>({ 'Competência':movMesNome(MOV_COMP), 'Matrícula':l.matricula, 'Cliente':l.cliente, 'Movimento':l.movimento, 'Origem / destino':l.od,
+    'Executivo anterior':l.ex_ant, 'Executivo atual':l.ex_atu, 'Fat - Média 6 meses':l.fat_media, 'Arrec - Média 6 meses':l.arrec_media, ['Fat - ' + fu]:l.fat_ult, ['Arrec - ' + fu]:l.arrec_ult,
+    'Duplicidade (frentes)':l.dup, 'Processos no Projuris':l.proc, 'Processos ativos':l.proc_at }));
+  const wb = XLSX.utils.book_new(), ws = XLSX.utils.json_to_sheet(dados.length ? dados : [{ 'Matrícula':'' }]);
+  ws['!cols'] = Object.keys(dados[0]||{a:1}).map(k=>({ wch:Math.min(40, Math.max(11, k.length+2)) }));
+  XLSX.utils.book_append_sheet(wb, ws, 'Analítico'); XLSX.writeFile(wb, `${nome}_${hojeISO()}.xlsx`);
+}
+
+/* ---------- Judicial / Projuris ---------- */
+var MOV_PJ_COLS = [['Matrícula','matricula'],['Cliente','cliente'],['Executivo','executivo'],['Processo','numero_processo'],['Status','status'],['Fase atual','fase_atual'],['Tipo de ação','tipo_acao'],['Causa raiz','causa_raiz_1'],['Distribuição','data_distribuicao'],['Encerramento','data_encerramento'],['Valor da causa','valor_causa']];
+function movPjLinhas(regs, exCampo){ // uma linha por processo; matrícula sem processo aparece uma vez
+  const out = [];
+  regs.forEach(r=>{ const ps = movPjDe(r.matricula), base = { matricula:r.matricula, cliente:r.cliente||'', executivo:movEx(r[exCampo]), fat:movFat(r), arr:movArr(r) };
+    if(!ps.length) out.push({ ...base, numero_processo:'(sem processo no Projuris)' });
+    ps.forEach(p=>out.push({ ...base, ...p, cliente:base.cliente, executivo:base.executivo })); });
+  return out;
+}
+function movPjTabela(th, tb, linhas){
+  $(th).innerHTML = '<tr>' + MOV_PJ_COLS.map(([l,k])=>`<th class="${k==='valor_causa'?'num':''}">${l}</th>`).join('') + '</tr>';
+  $(tb).innerHTML = linhas.slice(0,400).map(p=>`<tr><td><b>${p.matricula}</b></td><td class="cli" title="${esc(p.cliente)}">${esc(p.cliente)}</td><td>${esc(p.executivo)}</td><td>${esc(p.numero_processo)}</td><td>${p.status?`<span class="badge ${p.ativo?'b-navy':'b-gray'}">${esc(p.status)}</span>`:''}</td><td>${esc(p.fase_atual||'')}</td><td class="cli" style="max-width:200px" title="${esc(p.tipo_acao||'')}">${esc(p.tipo_acao||'')}</td><td class="cli" style="max-width:200px" title="${esc(p.causa_raiz_1||'')}">${esc(p.causa_raiz_1||'')}</td><td>${p.data_distribuicao?dBR(p.data_distribuicao):''}</td><td>${p.data_encerramento?dBR(p.data_encerramento):''}</td><td class="num">${p.valor_causa!=null?brl(+p.valor_causa):''}</td></tr>`).join('')
+    + (linhas.length>400 ? `<tr class="empty-row"><td colspan="11">Mostrando 400 de ${nf0.format(linhas.length)} processos — o Excel traz todos.</td></tr>` : '') || '<tr class="empty-row"><td colspan="11">Nenhuma matrícula.</td></tr>';
+}
+function renderMovJud(){
+  const X = movDados(), D = X.D, c = MOV_COMP;
+  if(!D.ref){ $('mv-j-sub').innerHTML = 'Nenhuma base do Projuris importada. Vá em <b>Importar bases</b>.'; ['mv-j-kpis','mv-j-cart','mv-j-ent','mv-j-sai','mv-j-th1','mv-j-th2','mv-j-th3'].forEach(id=>$(id).innerHTML=''); return; }
+  const cartAt = X.cart.filter(r=>movPjDe(r.matricula).some(p=>p.ativo));
+  const ent = X.ent.filter(m=>m.origem_destino==='GC Judicial'), sai = X.sai.filter(m=>m.origem_destino==='GC Judicial');
+  const nP = (regs, soAt) => regs.reduce((s,r)=>s+movPjDe(r.matricula).filter(p=>!soAt||p.ativo).length,0);
+  $('mv-j-sub').innerHTML = `${movMesNome(c)} · ${esc(movFiltroTxt())} · Projuris de referência: <b>${movMesNome(D.ref)}</b>${D.ref!==c?' (o mais próximo disponível)':''}. Processo ativo = status <b>ATIVOS</b>. Matrículas e valores contados uma vez; cada processo aparece em linha própria nas listas.`;
+  $('mv-j-kpis').innerHTML = movKpi('navy','Carteira com processo ativo', nf0.format(cartAt.length), `matrículas · ${pct(cartAt.length,X.cart.length)} da carteira · ${nf0.format(movCli(cartAt))} clientes`, 'jc')
+    + movKpi('navy','Processos ativos', nf0.format(nP(cartAt,true)), `na carteira atual · fat. ${brlC(movSomaF(cartAt))}`, 'jc')
+    + movKpi('water','Vieram do Judicial', nf0.format(ent.length), `matrículas · ${nf0.format(nP(ent))} processos (${nf0.format(nP(ent,true))} ativos)`, 'je')
+    + movKpi('water','Fat. das que vieram', brlC(movSomaF(ent)), `arrec. ${brlC(movSomaA(ent))}`, 'je')
+    + movKpi('sky','Saíram para o Judicial', nf0.format(sai.length), `matrículas · ${nf0.format(nP(sai))} processos (${nf0.format(nP(sai,true))} ativos)`, 'js')
+    + movKpi('sky','Fat. das que saíram', brlC(movSomaF(sai)), `arrec. ${brlC(movSomaA(sai))}`, 'js');
+  document.querySelectorAll('#mv-j-kpis [data-mv-k]').forEach(k=>k.onclick=()=>{ const t = k.dataset.mvK;
+    if(t==='jc') movAnalitico('Carteira atual com processo ativo · ' + movMesNome(c), cartAt.map(r=>{ const m = D.movIdx[r.matricula]; return movLinha(m ? { ...r, ...m } : r, m ? m.tipo : 'permanencia'); }));
+    if(t==='je') movAnalitico('Vieram do Judicial · ' + movMesNome(c), ent.map(m=>movLinha(m)));
+    if(t==='js') movAnalitico('Saíram para o Judicial · ' + movMesNome(c), sai.map(m=>movLinha(m))); });
+  const L1 = movPjLinhas(cartAt, 'executivo').filter(p=>p.ativo), L2 = movPjLinhas(ent, 'executivo_atual'), L3 = movPjLinhas(sai, 'executivo_anterior');
+  MOV_PJ_LISTAS = { cart:['Carteira_com_processo_ativo', L1], ent:['Vieram_do_Judicial', L2], sai:['Sairam_para_Judicial', L3] };
+  const st = L => { const g = grupo(L.filter(p=>p.status), 'status'); return Object.entries(g).map(([k,v])=>`${esc(k)}: <b>${nf0.format(v.length)}</b>`).join(' · '); };
+  $('mv-j-cart-sub').innerHTML = `${nf0.format(cartAt.length)} matrículas · ${nf0.format(L1.length)} processos ativos (só os ativos nesta lista).`;
+  $('mv-j-ent-sub').innerHTML = `${nf0.format(ent.length)} matrículas com origem GC Judicial · todos os processos: ${st(L2) || 'nenhum processo no Projuris'}.`;
+  $('mv-j-sai-sub').innerHTML = `${nf0.format(sai.length)} matrículas com destino GC Judicial · todos os processos: ${st(L3) || 'nenhum processo no Projuris'}.`;
+  movPjTabela('mv-j-th1','mv-j-cart', L1); movPjTabela('mv-j-th2','mv-j-ent', L2); movPjTabela('mv-j-th3','mv-j-sai', L3);
+}
+document.querySelectorAll('[data-mv-pj]').forEach(b=>b.onclick=()=>{
+  const x = MOV_PJ_LISTAS[b.dataset.mvPj]; if(!x) return;
+  const dados = x[1].map(p=>({ 'Competência':movMesNome(MOV_COMP), 'Projuris de':movMesNome((MOV_CACHE[MOV_COMP]||{}).ref), ...Object.fromEntries(MOV_PJ_COLS.map(([l,k])=>[l, k.startsWith('data_') ? (p[k]?dBR(p[k]):'') : k==='valor_causa' ? (p[k]==null?null:+p[k]) : (p[k]??'')])),
+    'Processo ativo':p.status ? (p.ativo?'Sim':'Não') : '', 'Motivo encerramento':p.motivo_encerramento||'', 'Relevância':p.relevancia||'', 'Faturamento da matrícula':p.fat, 'Arrecadação da matrícula':p.arr }));
+  const wb = XLSX.utils.book_new(), ws = XLSX.utils.json_to_sheet(dados.length ? dados : [{ 'Matrícula':'' }]);
+  XLSX.utils.book_append_sheet(wb, ws, 'Processos'); XLSX.writeFile(wb, `${x[0]}_${MOV_COMP}_${hojeISO()}.xlsx`);
+});
+
+/* ---------- duplicidades ---------- */
+function renderMovDup(){
+  const c = MOV_COMP, D = MOV_CACHE[c], todas = MOV_DUPS || [];
+  const hist = grupo(todas, 'matricula');
+  const comp = todas.filter(d=>d.competencia===c).filter(d=>!MOVF.exec.size || (d.envolve_privado && movSel((D.idx[d.matricula]||{}).executivo)));
+  const priv = comp.filter(d=>d.envolve_privado), jp = comp.filter(d=>/GC Judicial/.test(d.frentes) && /GC Público/.test(d.frentes) && !d.envolve_privado);
+  $('mv-d-sub').innerHTML = `${movMesNome(c)} (GC Geral) · a mesma matrícula não deveria estar em mais de uma carteira. Quando uma delas é o GC Privado, a matrícula é mantida no GC Privado nas análises.${MOVF.exec.size?' Com filtro de executivo, só as que estão no GC Privado.':''}`;
+  const lin = arr => arr.map(d=>{ const r = D.idx[d.matricula] || {}; return { ...movLinha({ matricula:d.matricula, cliente:r.cliente, executivo:r.executivo, fat_media:r.fat_media, arrec_media:r.arrec_media, fat_ult:r.fat_ult, arrec_ult:r.arrec_ult }, 'permanencia'), movimento:'Duplicidade', od:d.frentes, ex_ant:'', ex_atu:r.executivo?movEx(r.executivo):'', dup:d.frentes }; });
+  $('mv-d-kpis').innerHTML = movKpi('navy','Matrículas duplicadas', nf0.format(comp.length), 'em mais de uma frente', 'dt') + movKpi(priv.length?'rose':'navy','Com GC Privado', nf0.format(priv.length), 'GC Privado + outra carteira', 'dp')
+    + movKpi('water','Judicial + Público', nf0.format(jp.length), 'fora do GC Privado', 'dj') + movKpi('sky','Recorrentes', nf0.format(comp.filter(d=>(hist[d.matricula]||[]).length>1).length), 'duplicadas em mais de um mês', 'dr');
+  document.querySelectorAll('#mv-d-kpis [data-mv-k]').forEach(k=>k.onclick=()=>{ const t = k.dataset.mvK, arr = t==='dp'?priv:t==='dj'?jp:t==='dr'?comp.filter(d=>(hist[d.matricula]||[]).length>1):comp;
+    movAnalitico({dt:'Duplicidades',dp:'Duplicidades com GC Privado',dj:'Duplicidades Judicial + Público',dr:'Duplicidades recorrentes'}[t] + ' · ' + movMesNome(c), lin(arr)); });
+  const comb = Object.entries(grupo(comp,'frentes')).map(([k,g])=>({ nome:k, n:g.length, g, fat:g.reduce((s,d)=>s+movFat(D.idx[d.matricula]||{}),0), cor:/GC Privado/.test(k)?'#C0492E':undefined })).sort((a,b)=>b.n-a.n);
+  movBars('mv-d-comb', comb, comp.length, i=>movAnalitico(`Duplicidades ${i.nome} · ${movMesNome(c)}`, lin(i.g)));
+  const hc = Object.entries(grupo(todas,'competencia')).sort((a,b)=>a[0].localeCompare(b[0]));
+  $('mv-d-hist').innerHTML = hc.map(([k,g])=>`<tr class="sc-click${k===c?' mv-sel':''}" data-c="${k}"><td><b>${movMesNome(k)}</b></td><td class="num">${nf0.format(g.length)}</td><td class="num">${g.filter(d=>d.envolve_privado).length?`<span class="badge b-rose">${nf0.format(g.filter(d=>d.envolve_privado).length)}</span>`:'0'}</td><td class="num">${nf0.format(g.filter(d=>/GC Judicial/.test(d.frentes)&&/GC Público/.test(d.frentes)&&!d.envolve_privado).length)}</td></tr>`).join('') || '<tr class="empty-row"><td colspan="4">Nenhuma duplicidade.</td></tr>';
+  document.querySelectorAll('#mv-d-hist tr[data-c]').forEach(tr=>tr.onclick=()=>{ if(movComps().includes(tr.dataset.c)) movAbrirComp(tr.dataset.c); });
+  const ord = comp.slice().sort((a,b)=>(b.envolve_privado-a.envolve_privado) || ((hist[b.matricula]||[]).length-(hist[a.matricula]||[]).length) || a.matricula-b.matricula);
+  $('mv-d-lista-sub').innerHTML = `${nf0.format(comp.length)} matrículas${comp.length>400?' · mostrando 400 (o Excel traz todas)':''}. GC Privado em destaque.`;
+  $('mv-d-lista').innerHTML = ord.slice(0,400).map(d=>{ const r = D.idx[d.matricula] || {}, h = (hist[d.matricula]||[]).map(x=>x.competencia).sort();
+    return `<tr><td><b>${d.matricula}</b></td><td>${d.envolve_privado?`<span class="badge b-rose">${esc(d.frentes)}</span>`:`<span class="badge b-water">${esc(d.frentes)}</span>`}</td><td class="cli" title="${esc(r.cliente||'')}">${esc(r.cliente||'')}</td><td>${r.executivo?esc(r.executivo):'<span class="faint">—</span>'}</td><td class="num">${h.length}</td><td>${h.map(x=>`<span class="ac-tag">${movMesCurto(x)}</span>`).join('')}</td></tr>`; }).join('') || '<tr class="empty-row"><td colspan="6">Nenhuma duplicidade nesta competência.</td></tr>';
+  $('mv-d-xls').onclick = ()=>{ const dados = ord.map(d=>{ const r = D.idx[d.matricula] || {}, h = (hist[d.matricula]||[]).map(x=>x.competencia).sort();
+      return { 'Competência':movMesNome(c), 'Matrícula':d.matricula, 'Frentes':d.frentes, 'Envolve GC Privado':d.envolve_privado?'Sim':'Não', 'Cliente (GC Privado)':r.cliente||'', 'Executivo (GC Privado)':r.executivo||'', 'Fat - Média 6 meses':r.fat_media==null?null:+r.fat_media, 'Meses duplicada':h.length, 'Competências':h.map(movMesCurto).join(', ') }; });
+    const wb = XLSX.utils.book_new(); XLSX.utils.book_append_sheet(wb, XLSX.utils.json_to_sheet(dados.length?dados:[{ 'Matrícula':'' }]), 'Duplicidades'); XLSX.writeFile(wb, `Duplicidades_${c}_${hojeISO()}.xlsx`); };
+}
+
+/* ---------- importar: situação e histórico ---------- */
+function renderMovImp(){
+  const ok = MOV_IMPS.filter(i=>i.status==='ok' && !i.substituida_em);
+  const comps = [...new Set([...ok.map(i=>i.competencia), ...MOV_RES.map(r=>r.competencia)])].sort().reverse();
+  const tem = (t,c) => ok.find(i=>i.tipo===t && i.competencia===c);
+  $('mv-sit').innerHTML = comps.map(c=>{ const r = movResumo(c), g = tem('gc_geral',c), p = tem('gc_privado',c), j = tem('projuris',c);
+    const ref = c < MOV_INICIO ? ' <span class="badge b-gray">referência</span>' : '';
+    return `<tr><td><b>${movMesNome(c)}</b>${ref}</td><td>${g?'<span class="mv-ok" title="'+esc(g.arquivo||'')+'">✓</span>':'<span class="mv-falta">—</span>'}</td><td>${p?'<span class="mv-ok" title="'+esc(p.arquivo||'')+'">✓</span>':(r&&r.carteira?'<span class="mv-falta">— (carteira pela GC Geral)</span>':'<span class="mv-falta">—</span>')}</td><td>${j?'<span class="mv-ok">✓</span>':'<span class="mv-falta">—</span>'}</td>
+      <td class="num">${r&&r.carteira?nf0.format(r.carteira):'—'}</td><td class="num">${r&&r.carteira_ant?nf0.format(r.entradas):'—'}</td><td class="num">${r&&r.carteira_ant?nf0.format(r.saidas):'—'}</td><td class="num">${r&&r.carteira_ant?nf0.format(r.transferencias):'—'}</td><td class="ac-mats">${r&&(r.avisos||[]).length?(r.avisos||[]).map(esc).join('<br>'):''}</td></tr>`; }).join('') || '<tr class="empty-row"><td colspan="9">Nada importado ainda.</td></tr>';
+  const rs = i => { const r = i.resumo||{};
+    if(i.tipo==='gc_geral') return Object.entries(r.frentes||{}).map(([k,v])=>`${esc(k)} ${nf0.format(v)}`).join(' · ') + (r.duplicidades?` · ${nf0.format(r.duplicidades)} duplicadas`:'');
+    if(i.tipo==='gc_privado') return `${nf0.format(r.matriculas||0)} matrículas · ${nf0.format(r.executivos||0)} executivos · ${nf0.format(r.com_faturamento||0)} com faturamento`;
+    return `${nf0.format(r.processos||0)} processos · ${nf0.format(r.matriculas||0)} matrículas · ${nf0.format(r.ativos||0)} ativos`; };
+  $('mv-hist').innerHTML = MOV_IMPS.slice(0,40).map(i=>`<tr><td><b>${MOV_TIPOS[i.tipo]||i.tipo}</b></td><td>${movMesNome(i.competencia)}</td><td class="cli">${esc(i.arquivo||'')}</td><td>${new Date(i.importado_em).toLocaleString('pt-BR',{dateStyle:'short',timeStyle:'short'})}</td><td>${esc(i.importado_por||'')}</td><td class="num">${nf0.format(i.linhas||0)}</td><td class="ac-mats">${i.status==='ok'?rs(i):''}</td><td><span class="badge ${i.substituida_em?'b-gray':i.status==='ok'?'b-water':i.status==='erro'?'b-rose':'b-amber'}">${i.substituida_em?'substituída':esc(i.status)}</span></td></tr>`).join('') || '<tr class="empty-row"><td colspan="8">Nenhuma importação.</td></tr>';
+}
+
+/* ---------- leitura das bases (navegador) ---------- */
+const MOV_MES_NOME = { janeiro:1, fevereiro:2, marco:3, abril:4, maio:5, junho:6, julho:7, agosto:8, setembro:9, outubro:10, novembro:11, dezembro:12 };
+function movCompNome(nome){ // "01-2026.csv" · "GC Privado - Março.26" · "Projuris 09_09_2026" -> AAAA-MM
+  const s = norm(String(nome).replace(/\.[a-z0-9]+$/i,'')).replace(/_+/g,' ').replace(/\bmar o\b/,'marco'); let m;
+  if((m = s.match(/\b(\d{1,2})[\/.\- ]+(\d{1,2})[\/.\- ]+(20\d{2})\b/)) && +m[2]>=1 && +m[2]<=12) return `${m[3]}-${m[2].padStart(2,'0')}`;
+  if((m = s.match(/\b(0?[1-9]|1[0-2])[.\- ](20\d{2})\b/))) return `${m[2]}-${m[1].padStart(2,'0')}`;
+  const P = ['jan','fev','mar','abr','mai','jun','jul','ago','set','out','nov','dez'];
+  if((m = s.match(/\b(jan|fev|mar|abr|mai|jun|jul|ago|set|out|nov|dez)[a-z]*\.?\s*(\d{4}|\d{2})?\b/))){
+    const y = m[2] ? (m[2].length===2 ? '20' + m[2] : m[2]) : String(new Date().getFullYear()); return `${y}-${String(P.indexOf(m[1])+1).padStart(2,'0')}`; }
+  return null;
+}
+function movFrente(v){ const s = norm(v); if(!s) return null; if(/priv/.test(s)) return 'GC Privado'; if(/judic/.test(s)) return 'GC Judicial'; if(/publi/.test(s)) return 'GC Público'; return String(v).trim(); }
+async function movTexto(f){ const buf = await f.arrayBuffer(); try{ return new TextDecoder('utf-8', { fatal:true }).decode(buf); } catch(e){ return new TextDecoder('windows-1252').decode(buf); } }
+function movCSV(txt){ // CSV simples com aspas; separador ; , ou tab detectado no cabeçalho
+  const l1 = txt.slice(0, txt.indexOf('\n')>0 ? txt.indexOf('\n') : txt.length), sep = [';','\t',','].sort((a,b)=>l1.split(b).length-l1.split(a).length)[0];
+  const out = []; let row = [], cur = '', q = false;
+  for(let i=0;i<txt.length;i++){ const ch = txt[i];
+    if(q){ if(ch==='"'){ if(txt[i+1]==='"'){ cur+='"'; i++; } else q = false; } else cur += ch; }
+    else if(ch==='"') q = true; else if(ch===sep){ row.push(cur); cur=''; } else if(ch==='\n'){ row.push(cur.replace(/\r$/,'')); out.push(row); row=[]; cur=''; } else cur += ch; }
+  if(cur!=='' || row.length){ row.push(cur.replace(/\r$/,'')); out.push(row); }
+  return out.filter(r=>r.some(x=>String(x).trim()!==''));
+}
+async function movWorkbook(f, preferidas){
+  if(/\.(csv|txt)$/i.test(f.name)) return XLSX.read(await movTexto(f), { type:'string', raw:true });
+  const buf = await f.arrayBuffer(), nomes = XLSX.read(buf, { type:'array', bookSheets:true }).SheetNames;
+  const pref = nomes.filter(n=>preferidas.some(p=>scH(n).startsWith(p)));
+  return XLSX.read(buf, { type:'array', sheets: pref.length ? pref : nomes });
+}
+function movAoaLer(aoa, testeCab){ for(let i=0;i<Math.min(15,aoa.length);i++){ const cab = (aoa[i]||[]).map(scH); if(testeCab(cab)) return { cab, linhas:aoa.slice(i+1) }; } return null; }
+const movCompISO = v => { const d = scISO(v instanceof Date ? v.toISOString().slice(0,10) : v); return d ? d.slice(0,7) : null; };
+
+// GC Geral -> { comp, rows:[{matricula, frente, executivo, cliente}], log }
+async function movLerGeral(f, L){
+  let aoa;
+  if(/\.(csv|txt)$/i.test(f.name)) aoa = movCSV(await movTexto(f));
+  else { const wb = await movWorkbook(f, []); for(const n of wb.SheetNames){ const a = XLSX.utils.sheet_to_json(wb.Sheets[n], { header:1, raw:true, defval:null, blankrows:false }); if(movAoaLer(a, c=>c.includes('time') && c.some(x=>x.startsWith('matricula')))){ aoa = a; break; } } }
+  const a = aoa && movAoaLer(aoa, c=>c.includes('time') && c.some(x=>x.startsWith('matricula')));
+  if(!a) throw new Error('Não encontrei as colunas Matrícula e Time (frente) da GC Geral.');
+  const I = { m:scIdx(a.cab,'matricula','matriculas'), t:scIdx(a.cab,'time','frente'), ex:scIdx(a.cab,'executivo'), cli:scIdx(a.cab,'cliente'), ref:scIdx(a.cab,'ref','competencia','referencia') };
+  const rows = [], refs = {}, vistos = new Set(); let semMat = 0, semFr = 0, dup = 0;
+  a.linhas.forEach(l=>{ const m = scMat(l[I.m]); if(!m){ semMat++; return; } const fr = movFrente(l[I.t]); if(!fr){ semFr++; return; }
+    const k = m + '|' + fr; if(vistos.has(k)){ dup++; return; } vistos.add(k);
+    if(I.ref>=0){ const c = movCompISO(l[I.ref]); if(c) refs[c] = (refs[c]||0) + 1; }
+    const priv = fr==='GC Privado';
+    rows.push({ matricula:m, frente:fr, executivo: priv && I.ex>=0 ? scLimpo(l[I.ex]) : null, cliente: priv && I.cli>=0 ? scLimpo(l[I.cli]) : null }); });
+  const comp = Object.entries(refs).sort((x,y)=>y[1]-x[1]).map(x=>x[0])[0] || null;
+  const porFr = grupo(rows,'frente'), nMat = new Set(rows.map(r=>r.matricula)).size;
+  L(`${nf0.format(a.linhas.length)} linhas lidas · ${nf0.format(nMat)} matrículas · ` + Object.entries(porFr).map(([k,g])=>`${k} ${nf0.format(g.length)}`).join(' · '));
+  if(Object.keys(refs).length>1) L(`  Atenção: a coluna Ref tem mais de uma data (${Object.keys(refs).join(', ')}) — usada a mais frequente.`);
+  if(semMat) L(`  ${nf0.format(semMat)} linhas sem matrícula válida ignoradas`);
+  if(semFr) L(`  ${nf0.format(semFr)} linhas sem frente (Time) ignoradas`);
+  if(dup) L(`  ${nf0.format(dup)} linhas repetidas (mesma matrícula e frente) ignoradas`);
+  if(nMat < rows.length) L(`  ${nf0.format(rows.length - nMat)} matrículas em mais de uma frente → aba Duplicidades`);
+  return { comp, rows, resumo:{ linhas_arquivo:a.linhas.length, matriculas:nMat } };
+}
+// GC Privado -> { comp, rows:[{matricula, cliente, executivo, fat_media, arrec_media, fat_ult, arrec_ult}] }
+async function movLerPrivado(f, L){
+  const wb = await movWorkbook(f, ['carteira']);
+  let a = null, aba = null;
+  for(const n of wb.SheetNames){ const x = movAoaLer(XLSX.utils.sheet_to_json(wb.Sheets[n], { header:1, raw:true, defval:null, blankrows:false }), c=>c.some(y=>y.startsWith('matricula')) && c.includes('executivo')); if(x){ a = x; aba = n; break; } }
+  if(!a) throw new Error('Não encontrei a aba Carteira (colunas Matrícula e Executivo).');
+  const ix = (...n) => scIdx(a.cab, ...n);
+  const mesCols = pre => a.cab.map((c,i)=>{ const m = c.match(new RegExp('^' + pre + ' (\\d{2}) (\\d{2})$')); return m ? { i, k:`20${m[2]}-${m[1]}` } : null; }).filter(Boolean).sort((x,y)=>y.k.localeCompare(x.k));
+  const fM = mesCols('fat'), aM = mesCols('arrec');
+  const I = { m:ix('matricula','matriculas'), cli:ix('cliente','nome cliente'), ex:ix('executivo'), fm:ix('fat media 6 meses','fat media'), am:ix('arrec media 6 meses','arrec media'),
+    fu: fM.length ? fM[0].i : -1, au: aM.length ? aM[0].i : -1 };
+  const comp = fM.length ? movMais(fM[0].k, 1) : null;
+  const rows = [], vistos = new Set(); let dup = 0, semMat = 0;
+  const nv = (l,k) => I[k]>=0 && l[I[k]]!=null && l[I[k]]!=='' ? (v=>v==null?null:Math.round(v*1e6)/1e6)(scNum(l[I[k]])) : null;   // 6 casas: exato no centavo e mais leve
+  a.linhas.forEach(l=>{ const m = scMat(l[I.m]); if(!m){ semMat++; return; } if(vistos.has(m)){ dup++; return; } vistos.add(m);
+    rows.push({ matricula:m, cliente:I.cli>=0?scLimpo(l[I.cli]):null, executivo:scLimpo(l[I.ex]), fat_media:nv(l,'fm'), arrec_media:nv(l,'am'), fat_ult:nv(l,'fu'), arrec_ult:nv(l,'au') }); });
+  const sf = k => rows.reduce((s,r)=>s+(r[k]||0),0);
+  L(`Aba "${aba}": ${nf0.format(rows.length)} matrículas · ${new Set(rows.map(r=>r.executivo).filter(Boolean)).size} executivos · ${nf0.format(new Set(rows.map(r=>movCliKey(r.cliente)).filter(Boolean)).size)} clientes`);
+  L(`  Faturamento média 6m ${brlC(sf('fat_media'))} · arrecadação média 6m ${brlC(sf('arrec_media'))}${fM.length?` · último mês ${movMesCurto(fM[0].k)}: fat ${brlC(sf('fat_ult'))} / arrec ${brlC(sf('arrec_ult'))}`:''}`);
+  const falt = [['cli','Cliente'],['fm','Fat - Média 6 Meses'],['am','Arrec - Média 6 Meses'],['fu','Fat - MM.AA'],['au','Arrec - MM.AA']].filter(([k])=>I[k]<0).map(x=>x[1]);
+  if(falt.length) L('  Atenção — colunas não encontradas: ' + falt.join(', ') + (I.cli<0?' (o nome do cliente vem de outra competência)':''));
+  const semEx = rows.filter(r=>!r.executivo).length; if(semEx) L(`  ${nf0.format(semEx)} matrículas sem executivo (contadas como "Sem executivo")`);
+  if(dup) L(`  ${nf0.format(dup)} matrículas repetidas ignoradas`); if(semMat) L(`  ${nf0.format(semMat)} linhas sem matrícula ignoradas`);
+  return { comp, rows, resumo:{ aba, matriculas:rows.length } };
+}
+// leitor leve de XLSX (Projuris grande): lê só as colunas necessárias, sem montar a planilha inteira
+async function movXlsxLeve(buf, testeCab, filtroMat, L){
+  const z = XLSX.CFB.read(new Uint8Array(buf), { type:'buffer' });
+  const ent = p => { const i = z.FullPaths.findIndex(x=>x.toLowerCase().endsWith(p.toLowerCase())); return i>=0 ? z.FileIndex[i].content : null; };
+  const dec = b => new TextDecoder('utf-8').decode(b);
+  const unesc = s => s.replace(/&(lt|gt|amp|quot|apos|#\d+|#x[0-9a-f]+);/gi, (m,e)=>({lt:'<',gt:'>',amp:'&',quot:'"',apos:"'"}[e.toLowerCase()] ?? (e[1].toLowerCase()==='x' ? String.fromCodePoint(parseInt(e.slice(2),16)) : String.fromCodePoint(+e.slice(1)))));
+  const wbx = dec(ent('xl/workbook.xml')), rels = dec(ent('xl/_rels/workbook.xml.rels'));
+  const abas = [...wbx.matchAll(/<sheet\b[^>]*?name="([^"]*)"[^>]*?r:id="([^"]*)"/g)].map(m=>{ const t = (rels.match(new RegExp('Id="' + m[2] + '"[^>]*?Target="([^"]*)"')) || rels.match(new RegExp('Target="([^"]*)"[^>]*?Id="' + m[2] + '"')) || [])[1]; return { nome:unesc(m[1]), alvo: t ? t.replace(/^\/?(xl\/)?/,'') : null }; });
+  const sstB = ent('xl/sharedStrings.xml');
+  // percorre um XML grande em pedaços, chamando fn para cada elemento <tag>…</tag>
+  function varrer(bytes, tag, fn){ const d = new TextDecoder('utf-8'), fim = '</' + tag + '>', re = new RegExp('<' + tag + '\\b[^>]*?(?:/>|>[\\s\\S]*?' + fim + ')', 'g'); let resto = '';
+    for(let o=0; o<bytes.length; o+=8e6){ const txt = resto + d.decode(bytes.subarray(o, Math.min(bytes.length, o+8e6)), { stream: o+8e6<bytes.length }); const ult = txt.lastIndexOf(fim);
+      const corpo = ult>=0 ? txt.slice(0, ult+fim.length) : ''; resto = ult>=0 ? txt.slice(ult+fim.length) : txt; re.lastIndex = 0; let m;
+      while((m = re.exec(corpo))){ if(fn(m[0])===false) return; } } }
+  function sst(precisa){ const out = new Map(); if(!sstB || !precisa.size) return out; let i = 0, max = -1; precisa.forEach(x=>{ if(x>max) max = x; });
+    varrer(sstB, 'si', x=>{ if(precisa.has(i)) out.set(i, unesc([...x.matchAll(/<t\b[^>]*>([\s\S]*?)<\/t>/g)].map(t=>t[1]).join(''))); i++; if(i>max) return false; }); return out; }
+  const col = r => { let n = 0; for(const ch of r){ const c = ch.charCodeAt(0); if(c<65) break; n = n*26 + (c-64); } return n-1; };
+  function celulas(rowXml){ const out = []; for(const m of rowXml.matchAll(/<c\b([^>]*?)(?:\/>|>([\s\S]*?)<\/c>)/g)){ const at = m[1], r = (at.match(/\br="([A-Z]+)/)||[])[1], t = (at.match(/\bt="([^"]+)"/)||[])[1] || 'n', body = m[2] || '';
+      let v = null; if(t==='inlineStr') v = unesc([...body.matchAll(/<t\b[^>]*>([\s\S]*?)<\/t>/g)].map(x=>x[1]).join('')); else { const vv = body.match(/<v>([\s\S]*?)<\/v>/); v = vv ? vv[1] : null; }
+      if(r && v!=null) out.push([col(r), t, v]); } return out; }
+  for(const aba of abas){
+    const sh = aba.alvo && ent('xl/' + aba.alvo); if(!sh) continue;
+    // 1) cabeçalho nas 15 primeiras linhas
+    const primeiras = []; varrer(sh, 'row', x=>{ primeiras.push(celulas(x)); if(primeiras.length>=15) return false; });
+    const ids = new Set(); primeiras.forEach(cs=>cs.forEach(([c,t,v])=>{ if(t==='s') ids.add(+v); }));
+    const s1 = sst(ids), txt = ([c,t,v]) => t==='s' ? (s1.get(+v)||'') : t==='inlineStr'||t==='str' ? v : v;
+    let hi = -1, cab = null;
+    for(let i=0;i<primeiras.length;i++){ const arr = []; primeiras[i].forEach(cl=>arr[cl[0]] = scH(txt(cl))); const c = Array.from(arr, x=>x||''); if(testeCab(c)){ hi = i; cab = c; break; } }
+    if(!cab) continue;
+    L(`Aba "${aba.nome}": cabeçalho encontrado, lendo as linhas…`);
+    const I = testeCab.colunas(cab), usar = new Set(Object.values(I).filter(i=>i>=0));
+    // 2) linhas: guarda só as colunas usadas e só matrículas que interessam
+    const linhas = []; let n = 0, fora = 0;
+    varrer(sh, 'row', x=>{ n++; if(n<=hi+1) return; const l = {}; celulas(x).forEach(([c,t,v])=>{ if(usar.has(c)) l[c] = [t,v]; });
+      const mc = l[I.m]; const mv = mc ? (mc[0]==='s' ? null : scMat(mc[1])) : null;
+      if(mc && mc[0]!=='s' && (!mv || !filtroMat(mv))){ fora++; return; } if(!mc){ fora++; return; } linhas.push(l); });
+    const ids2 = new Set(); linhas.forEach(l=>Object.values(l).forEach(([t,v])=>{ if(t==='s') ids2.add(+v); }));
+    const s2 = sst(ids2);
+    const val = c => { if(!c) return null; const [t,v] = c; if(t==='s') return s2.get(+v) ?? null; if(t==='b') return v==='1'; if(t==='n'){ const x = +v; return isNaN(x) ? v : x; } return v; };
+    const out = linhas.map(l=>{ const o = {}; Object.entries(I).forEach(([k,i])=>{ o[k] = i>=0 ? val(l[i]) : null; }); return o; }).filter(o=>{ const m = scMat(o.m); return m && filtroMat(m); });
+    return { aba:aba.nome, cab, I, linhas:out, total:n-hi-1, fora: n-hi-1-out.length };
+  }
+  return null;
+}
+async function movLerProjuris(f, L){
+  L('Buscando as matrículas que já passaram pelo GC Privado…');
+  const mats = new Set((await rpc('mov_matriculas_privado', {})) || []);
+  if(!mats.size) throw new Error('Nenhuma carteira importada ainda — importe a GC Geral e o GC Privado antes do Projuris.');
+  L(`  ${nf0.format(mats.size)} matrículas de referência. Lendo ${f.name} (arquivo grande: pode levar alguns segundos)…`);
+  const teste = c => (c.includes('matricula individual') || c.includes('matricula')) && c.some(x=>x==='num processo' || x.startsWith('numero do processo') || x==='n do processo') && c.some(x=>x==='status' || x.startsWith('status do processo'));
+  teste.colunas = c => { const ix = (...n) => scIdx(c, ...n); return { m:ix('matricula individual','matricula','num ligacao'), p:ix('num processo','numero do processo','n do processo'), st:ix('status','status do processo'),
+    fase:ix('fase atual'), tipo:ix('tipo de acao'), c1:ix('causa raiz 1'), c2:ix('causa raiz 2'), rel:ix('relevancia do processo','relevancia'), dd:ix('data de distribuicao'), de:ix('data de encerramento'), mot:ix('motivo encerramento'), val:ix('valor da causa') }; };
+  const r = await movXlsxLeve(await f.arrayBuffer(), teste, m=>mats.has(m), L);
+  if(!r) throw new Error('Não encontrei as colunas MATRICULA_INDIVIDUAL (ou MATRICULA), NUM_PROCESSO e Status.');
+  const vistos = new Set(); let dup = 0;
+  const txt = v => v==null ? null : String(v).trim() || null;
+  const rows = [];
+  r.linhas.forEach(o=>{ const m = scMat(o.m), p = txt(o.p); if(!p) return; const k = m + '|' + p; if(vistos.has(k)){ dup++; return; } vistos.add(k);
+    const st = txt(o.st);
+    rows.push({ matricula:m, d:{ processo:p, status:st, ativo:/^ativo/.test(norm(st)), fase:txt(o.fase), tipo_acao:txt(o.tipo), causa1:txt(o.c1), causa2:txt(o.c2), relevancia:txt(o.rel),
+      dt_dist:scISO(o.dd), dt_enc:scISO(o.de), motivo_enc:txt(o.mot), valor:o.val==null||o.val===''?null:scNum(o.val) } }); });
+  const st = grupo(rows.map(x=>x.d), 'status');
+  L(`Aba "${r.aba}": ${nf0.format(r.total)} processos no arquivo · ${nf0.format(r.fora)} de matrículas que nunca estiveram no GC Privado (não gravados)`);
+  L(`  ${nf0.format(rows.length)} processos de ${nf0.format(new Set(rows.map(x=>x.matricula)).size)} matrículas do GC Privado · ` + Object.entries(st).map(([k,g])=>`${k} ${nf0.format(g.length)}`).join(' · '));
+  if(dup) L(`  ${nf0.format(dup)} processos repetidos na mesma matrícula ignorados`);
+  return { comp:null, rows, resumo:{ processos_arquivo:r.total } };
+}
+
+/* ---------- importação ---------- */
+['gc_geral','gc_privado','projuris'].forEach(t=>{ $('mv-f-'+t).onchange = ()=>{ const f = $('mv-f-'+t).files[0]; if(!f) return; $('mv-c-'+t).value = movCompNome(f.name) || ''; }; });
+async function movImportar(tipo){
+  const f = $('mv-f-'+tipo).files[0], log = $('mv-log-'+tipo), btn = document.querySelector(`[data-mv-imp="${tipo}"]`);
+  if(!f) return toast('Escolha o arquivo.', true);
+  const L = t => { log.textContent += (log.textContent?'\n':'') + t; };
+  log.textContent = ''; btn.disabled = true; let impId = null;
+  try{
+    L('Lendo ' + f.name + '…');
+    const lido = tipo==='gc_geral' ? await movLerGeral(f, L) : tipo==='gc_privado' ? await movLerPrivado(f, L) : await movLerProjuris(f, L);
+    let comp = $('mv-c-'+tipo).value || null;
+    if(lido.comp && comp && lido.comp!==comp) throw new Error(`O arquivo indica a competência ${movMesNome(lido.comp)}, mas está escolhida ${movMesNome(comp)}. Ajuste o campo Competência e importe de novo.`);
+    comp = comp || lido.comp;
+    if(!comp) throw new Error('Informe a competência (mês) no campo ao lado do botão.');
+    $('mv-c-'+tipo).value = comp;
+    if(!lido.rows.length) throw new Error('Nenhuma linha válida encontrada.');
+    L(`Competência: ${movMesNome(comp)}${comp<MOV_INICIO?' (referência para a comparação de '+movMesNome(movMais(comp,1))+')':''}`);
+    const [imp] = await api('/mov_importacoes', { method:'POST', body:{ tipo, competencia:comp, arquivo:f.name, linhas:lido.rows.length, resumo:lido.resumo||{}, importado_por:SESSION&&SESSION.email, status:'processando' }, prefer:'return=representation' });
+    impId = imp.id;
+    const corpo = r => ({ importacao_id:impId, matricula:r.matricula, frente:r.frente??null, executivo:r.executivo??null, cliente:r.cliente??null, fat_media:r.fat_media??null, arrec_media:r.arrec_media??null, fat_ult:r.fat_ult??null, arrec_ult:r.arrec_ult??null, d:r.d??null });
+    const TAM = 1000, lotes = []; for(let i=0;i<lido.rows.length;i+=TAM) lotes.push(lido.rows.slice(i,i+TAM));
+    let env = 0;
+    for(let i=0;i<lotes.length;i+=4){ await Promise.all(lotes.slice(i,i+4).map(lt=>api('/mov_stg', { method:'POST', body:lt.map(corpo), prefer:'return=minimal' }).then(()=>{ env += lt.length; })));
+      L(`  enviadas ${nf0.format(env)}/${nf0.format(lido.rows.length)}`); }
+    L('Gravando a competência…'); await rpc('mov_finalizar', { p_id:impId });
+    if(tipo!=='projuris'){ for(const c of [comp, movMais(comp,1)]){ L('Processando movimentações de ' + movMesNome(c) + '…'); let r; try{ r = await rpc('mov_processar', { p_comp:c }); } catch(e){ L('  nova tentativa…'); await new Promise(ok=>setTimeout(ok,2500)); r = await rpc('mov_processar', { p_comp:c }); }
+        if(r && r.processado!==false && r.carteira_ant) L(`  ${movMesNome(c)}: carteira ${nf0.format(r.carteira)} · entradas ${nf0.format(r.entradas)} · saídas ${nf0.format(r.saidas)} · transferências ${nf0.format(r.transferencias)}`);
+        else if(r && r.processado!==false) L(`  ${movMesNome(c)}: carteira ${nf0.format(r.carteira)} (sem competência anterior para comparar)`); } }
+    L('✔ Concluído.'); toast('Base importada'); $('mv-f-'+tipo).value = '';
+    if(comp>=MOV_INICIO) MOV_COMP = comp;
+    await carregarMov();
+  }catch(e){
+    L('✖ Erro: ' + e.message + (/mov_|schema cache/i.test(e.message) ? ' — rode o supabase_movimentacao_carteira.sql no Supabase.' : '')); toast('Erro na importação: ' + e.message, true);
+    if(impId) rpc('mov_descartar', { p_id:impId }).catch(()=>{});
+  }
+  btn.disabled = false;
+}
+document.querySelectorAll('[data-mv-imp]').forEach(b=>b.onclick=()=>movImportar(b.dataset.mvImp));
+$('mv-reproc').onclick = async ()=>{
+  const log = $('mv-log-reproc'), btn = $('mv-reproc'); log.textContent = ''; btn.disabled = true;
+  try{ const cs = [...new Set(MOV_IMPS.filter(i=>i.status==='ok' && i.tipo!=='projuris').map(i=>i.competencia))].sort();
+    for(const c of cs){ const r = await rpc('mov_processar', { p_comp:c }); log.textContent += (log.textContent?'\n':'') + `${movMesNome(c)}: ` + (r && r.carteira_ant ? `entradas ${nf0.format(r.entradas)} · saídas ${nf0.format(r.saidas)} · transf. ${nf0.format(r.transferencias)}` : 'referência'); }
+    toast('Reprocessado'); await carregarMov();
+  }catch(e){ log.textContent += '\n✖ Erro: ' + e.message; toast('Erro: ' + e.message, true); }
+  btn.disabled = false;
 };
 </script>
 </body>
