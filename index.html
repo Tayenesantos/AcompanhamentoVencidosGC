@@ -1414,14 +1414,14 @@
 
     <!-- DUPLICIDADES -->
     <section class="mvview" id="mv-dup">
-      <div class="card"><h2>Matrículas em mais de uma carteira</h2><p class="sub" id="mv-d-sub"></p><div class="kpi-row" id="mv-d-kpis"></div></div>
+      <div class="card"><h2>GC Privado em outra carteira</h2><p class="sub" id="mv-d-sub"></p><div class="kpi-row" id="mv-d-kpis"></div></div>
       <div class="two-col">
-        <div class="card"><h2>Por combinação de frentes</h2><p class="sub">Competência selecionada. Clique para ver as matrículas.</p><div class="mv-bars" id="mv-d-comb"></div></div>
-        <div class="card"><h2>Histórico</h2><p class="sub">Quantidade de matrículas duplicadas por competência.</p>
-          <div class="tablewrap"><table><thead><tr><th>Competência</th><th class="num">Total</th><th class="num">Com GC Privado</th><th class="num">Judicial + Público</th></tr></thead><tbody id="mv-d-hist"></tbody></table></div></div>
+        <div class="card"><h2>Onde mais a matrícula está</h2><p class="sub">Competência selecionada. Clique para ver as matrículas.</p><div class="mv-bars" id="mv-d-comb"></div></div>
+        <div class="card"><h2>Histórico</h2><p class="sub">Matrículas do GC Privado em outra carteira, por competência. Clique para abrir o mês.</p>
+          <div class="tablewrap"><table><thead><tr><th>Competência</th><th class="num">GC Privado em outra carteira</th><th class="num">Também no Judicial</th><th class="num">Também no Público</th></tr></thead><tbody id="mv-d-hist"></tbody></table></div></div>
       </div>
       <div class="card"><div class="card-head"><div><h2>Lista da competência</h2><p class="sub" id="mv-d-lista-sub"></p></div><button class="btn btn-ghost btn-sm" id="mv-d-xls">Baixar Excel</button></div>
-        <div class="tablewrap scroll"><table><thead><tr><th>Matrícula</th><th>Frentes</th><th>Cliente</th><th>Executivo (GC Privado)</th><th class="num">Meses duplicada</th><th>Competências</th></tr></thead><tbody id="mv-d-lista"></tbody></table></div></div>
+        <div class="tablewrap scroll"><table><thead><tr><th>Matrícula</th><th>Também está em</th><th>Cliente</th><th>Executivo GC Privado</th><th class="num">Meses</th><th>Competências</th></tr></thead><tbody id="mv-d-lista"></tbody></table></div></div>
     </section>
 
     <!-- IMPORTAR -->
@@ -5800,30 +5800,34 @@ document.querySelectorAll('[data-mv-pj]').forEach(b=>b.onclick=()=>{
   XLSX.utils.book_append_sheet(wb, ws, 'Processos'); XLSX.writeFile(wb, `${x[0]}_${MOV_COMP}_${hojeISO()}.xlsx`);
 });
 
-/* ---------- duplicidades ---------- */
+/* ---------- duplicidades: só matrículas do GC Privado que também estão em outra carteira ---------- */
+const movOutras = fr => fr.split(' + ').filter(x=>x!=='GC Privado').join(' + ');
 function renderMovDup(){
-  const c = MOV_COMP, D = MOV_CACHE[c], todas = MOV_DUPS || [];
+  const c = MOV_COMP, D = MOV_CACHE[c], todas = (MOV_DUPS || []).filter(d=>d.envolve_privado);
   const hist = grupo(todas, 'matricula');
-  const comp = todas.filter(d=>d.competencia===c).filter(d=>!MOVF.exec.size || (d.envolve_privado && movSel((D.idx[d.matricula]||{}).executivo)));
-  const priv = comp.filter(d=>d.envolve_privado), jp = comp.filter(d=>/GC Judicial/.test(d.frentes) && /GC Público/.test(d.frentes) && !d.envolve_privado);
-  $('mv-d-sub').innerHTML = `${movMesNome(c)} (GC Geral) · a mesma matrícula não deveria estar em mais de uma carteira. Quando uma delas é o GC Privado, a matrícula é mantida no GC Privado nas análises.${MOVF.exec.size?' Com filtro de executivo, só as que estão no GC Privado.':''}`;
-  const lin = arr => arr.map(d=>{ const r = D.idx[d.matricula] || {}; return { ...movLinha({ matricula:d.matricula, cliente:r.cliente, executivo:r.executivo, fat_media:r.fat_media, arrec_media:r.arrec_media, fat_ult:r.fat_ult, arrec_ult:r.arrec_ult }, 'permanencia'), movimento:'Duplicidade', od:d.frentes, ex_ant:'', ex_atu:r.executivo?movEx(r.executivo):'', dup:d.frentes }; });
-  $('mv-d-kpis').innerHTML = movKpi('navy','Matrículas duplicadas', nf0.format(comp.length), 'em mais de uma frente', 'dt') + movKpi(priv.length?'rose':'navy','Com GC Privado', nf0.format(priv.length), 'GC Privado + outra carteira', 'dp')
-    + movKpi('water','Judicial + Público', nf0.format(jp.length), 'fora do GC Privado', 'dj') + movKpi('sky','Recorrentes', nf0.format(comp.filter(d=>(hist[d.matricula]||[]).length>1).length), 'duplicadas em mais de um mês', 'dr');
-  document.querySelectorAll('#mv-d-kpis [data-mv-k]').forEach(k=>k.onclick=()=>{ const t = k.dataset.mvK, arr = t==='dp'?priv:t==='dj'?jp:t==='dr'?comp.filter(d=>(hist[d.matricula]||[]).length>1):comp;
-    movAnalitico({dt:'Duplicidades',dp:'Duplicidades com GC Privado',dj:'Duplicidades Judicial + Público',dr:'Duplicidades recorrentes'}[t] + ' · ' + movMesNome(c), lin(arr)); });
-  const comb = Object.entries(grupo(comp,'frentes')).map(([k,g])=>({ nome:k, n:g.length, g, fat:g.reduce((s,d)=>s+movFat(D.idx[d.matricula]||{}),0), cor:/GC Privado/.test(k)?'#C0492E':undefined })).sort((a,b)=>b.n-a.n);
-  movBars('mv-d-comb', comb, comp.length, i=>movAnalitico(`Duplicidades ${i.nome} · ${movMesNome(c)}`, lin(i.g)));
-  const hc = Object.entries(grupo(todas,'competencia')).sort((a,b)=>a[0].localeCompare(b[0]));
-  $('mv-d-hist').innerHTML = hc.map(([k,g])=>`<tr class="sc-click${k===c?' mv-sel':''}" data-c="${k}"><td><b>${movMesNome(k)}</b></td><td class="num">${nf0.format(g.length)}</td><td class="num">${g.filter(d=>d.envolve_privado).length?`<span class="badge b-rose">${nf0.format(g.filter(d=>d.envolve_privado).length)}</span>`:'0'}</td><td class="num">${nf0.format(g.filter(d=>/GC Judicial/.test(d.frentes)&&/GC Público/.test(d.frentes)&&!d.envolve_privado).length)}</td></tr>`).join('') || '<tr class="empty-row"><td colspan="4">Nenhuma duplicidade.</td></tr>';
-  document.querySelectorAll('#mv-d-hist tr[data-c]').forEach(tr=>tr.onclick=()=>{ if(movComps().includes(tr.dataset.c)) movAbrirComp(tr.dataset.c); });
-  const ord = comp.slice().sort((a,b)=>(b.envolve_privado-a.envolve_privado) || ((hist[b.matricula]||[]).length-(hist[a.matricula]||[]).length) || a.matricula-b.matricula);
-  $('mv-d-lista-sub').innerHTML = `${nf0.format(comp.length)} matrículas${comp.length>400?' · mostrando 400 (o Excel traz todas)':''}. GC Privado em destaque.`;
-  $('mv-d-lista').innerHTML = ord.slice(0,400).map(d=>{ const r = D.idx[d.matricula] || {}, h = (hist[d.matricula]||[]).map(x=>x.competencia).sort();
-    return `<tr><td><b>${d.matricula}</b></td><td>${d.envolve_privado?`<span class="badge b-rose">${esc(d.frentes)}</span>`:`<span class="badge b-water">${esc(d.frentes)}</span>`}</td><td class="cli" title="${esc(r.cliente||'')}">${esc(r.cliente||'')}</td><td>${r.executivo?esc(r.executivo):'<span class="faint">—</span>'}</td><td class="num">${h.length}</td><td>${h.map(x=>`<span class="ac-tag">${movMesCurto(x)}</span>`).join('')}</td></tr>`; }).join('') || '<tr class="empty-row"><td colspan="6">Nenhuma duplicidade nesta competência.</td></tr>';
+  const comp = todas.filter(d=>d.competencia===c && movSel((D.idx[d.matricula]||{}).executivo));
+  const jud = comp.filter(d=>/GC Judicial/.test(d.frentes)), pub = comp.filter(d=>/GC Público/.test(d.frentes)), rec = comp.filter(d=>(hist[d.matricula]||[]).length>1);
+  $('mv-d-sub').innerHTML = `${movMesNome(c)} · ${esc(movFiltroTxt())}. Matrículas que estão na carteira do GC Privado <b>e também</b> em outra carteira de Grandes Clientes na GC Geral do mesmo mês. Não deveria acontecer; nas análises elas são mantidas no GC Privado.`;
+  const lin = arr => arr.map(d=>{ const r = D.idx[d.matricula] || {}; return { ...movLinha({ matricula:d.matricula, cliente:r.cliente, executivo:r.executivo, fat_media:r.fat_media, arrec_media:r.arrec_media, fat_ult:r.fat_ult, arrec_ult:r.arrec_ult }, 'permanencia'), movimento:'Também em ' + movOutras(d.frentes), od:movOutras(d.frentes), ex_ant:'', ex_atu:r.executivo?movEx(r.executivo):'', dup:d.frentes }; });
+  $('mv-d-kpis').innerHTML = movKpi(comp.length?'rose':'navy','GC Privado em outra carteira', nf0.format(comp.length), comp.length ? `matrículas · fat. ${brlC(comp.reduce((s,d)=>s+movFat(D.idx[d.matricula]||{}),0))}` : 'nenhuma nesta competência ✓', 'dt')
+    + movKpi('navy','Também no GC Judicial', nf0.format(jud.length), 'matrículas', 'dj') + movKpi('water','Também no GC Público', nf0.format(pub.length), 'matrículas', 'dp')
+    + movKpi('sky','Recorrentes', nf0.format(rec.length), 'repetidas em mais de um mês', 'dr');
+  document.querySelectorAll('#mv-d-kpis [data-mv-k]').forEach(k=>k.onclick=()=>{ const t = k.dataset.mvK, arr = t==='dj'?jud:t==='dp'?pub:t==='dr'?rec:comp;
+    movAnalitico({dt:'GC Privado em outra carteira',dj:'GC Privado também no GC Judicial',dp:'GC Privado também no GC Público',dr:'GC Privado em outra carteira · recorrentes'}[t] + ' · ' + movMesNome(c), lin(arr)); });
+  const comb = Object.entries(grupo(comp, d=>movOutras(d.frentes))).map(([k,g])=>({ nome:'Também em ' + k, n:g.length, g, fat:g.reduce((s,d)=>s+movFat(D.idx[d.matricula]||{}),0) })).sort((a,b)=>b.n-a.n);
+  movBars('mv-d-comb', comb, comp.length, i=>movAnalitico(`GC Privado · ${i.nome} · ${movMesNome(c)}`, lin(i.g)));
+  if(!comb.length) $('mv-d-comb').innerHTML = '<div class="faint">Nenhuma matrícula do GC Privado em outra carteira nesta competência.</div>';
+  const cs = movComps();
+  $('mv-d-hist').innerHTML = cs.map(k=>{ const g = todas.filter(d=>d.competencia===k);
+    return `<tr class="sc-click${k===c?' mv-sel':''}" data-c="${k}"><td><b>${movMesNome(k)}</b></td><td class="num">${g.length?`<span class="badge b-rose">${nf0.format(g.length)}</span>`:'0'}</td><td class="num">${nf0.format(g.filter(d=>/GC Judicial/.test(d.frentes)).length)}</td><td class="num">${nf0.format(g.filter(d=>/GC Público/.test(d.frentes)).length)}</td></tr>`; }).join('');
+  document.querySelectorAll('#mv-d-hist tr[data-c]').forEach(tr=>tr.onclick=()=>movAbrirComp(tr.dataset.c));
+  const ord = comp.slice().sort((a,b)=>((hist[b.matricula]||[]).length-(hist[a.matricula]||[]).length) || a.matricula-b.matricula);
+  $('mv-d-lista-sub').innerHTML = `${nf0.format(comp.length)} matrículas do GC Privado em outra carteira em ${movMesNome(c)}.`;
+  $('mv-d-lista').innerHTML = ord.map(d=>{ const r = D.idx[d.matricula] || {}, h = (hist[d.matricula]||[]).map(x=>x.competencia).sort();
+    return `<tr><td><b>${d.matricula}</b></td><td><span class="badge b-rose">${esc(movOutras(d.frentes))}</span></td><td class="cli" title="${esc(r.cliente||'')}">${esc(r.cliente||'')}</td><td>${r.executivo?esc(r.executivo):'<span class="faint">—</span>'}</td><td class="num">${h.length}</td><td>${h.map(x=>`<span class="ac-tag">${movMesCurto(x)}</span>`).join('')}</td></tr>`; }).join('') || '<tr class="empty-row"><td colspan="6">Nenhuma matrícula do GC Privado em outra carteira nesta competência ✓</td></tr>';
   $('mv-d-xls').onclick = ()=>{ const dados = ord.map(d=>{ const r = D.idx[d.matricula] || {}, h = (hist[d.matricula]||[]).map(x=>x.competencia).sort();
-      return { 'Competência':movMesNome(c), 'Matrícula':d.matricula, 'Frentes':d.frentes, 'Envolve GC Privado':d.envolve_privado?'Sim':'Não', 'Cliente (GC Privado)':r.cliente||'', 'Executivo (GC Privado)':r.executivo||'', 'Fat - Média 6 meses':r.fat_media==null?null:+r.fat_media, 'Meses duplicada':h.length, 'Competências':h.map(movMesCurto).join(', ') }; });
-    const wb = XLSX.utils.book_new(); XLSX.utils.book_append_sheet(wb, XLSX.utils.json_to_sheet(dados.length?dados:[{ 'Matrícula':'' }]), 'Duplicidades'); XLSX.writeFile(wb, `Duplicidades_${c}_${hojeISO()}.xlsx`); };
+      return { 'Competência':movMesNome(c), 'Matrícula':d.matricula, 'Também está em':movOutras(d.frentes), 'Cliente':r.cliente||'', 'Executivo GC Privado':r.executivo||'', 'Fat - Média 6 meses':r.fat_media==null?null:+r.fat_media, 'Arrec - Média 6 meses':r.arrec_media==null?null:+r.arrec_media, 'Meses em duplicidade':h.length, 'Competências':h.map(movMesCurto).join(', ') }; });
+    const wb = XLSX.utils.book_new(); XLSX.utils.book_append_sheet(wb, XLSX.utils.json_to_sheet(dados.length?dados:[{ 'Matrícula':'' }]), 'GC Privado duplicado'); XLSX.writeFile(wb, `GC_Privado_em_outra_carteira_${c}_${hojeISO()}.xlsx`); };
 }
 
 /* ---------- importar: situação e histórico ---------- */
