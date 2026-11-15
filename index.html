@@ -471,7 +471,7 @@
   #mov-area tr.mv-sel td{ background:var(--water-soft) !important; }
   #mov-area table{ font-size:12.5px; } #mov-area th{ font-size:10.5px; padding:8px 7px; } #mov-area td{ padding:7px 7px; }
   #mov-area td a{ color:var(--navy); text-decoration:none; } #mov-area td a:hover{ color:var(--water); text-decoration:underline; }
-  #mv-sit td.ac-mats{ min-width:420px; max-width:640px; font-size:11.5px; } #mv-sit small{ font-size:11px; }
+  #mv-sit td.ac-mats{ min-width:360px; max-width:520px; font-size:11.5px; } #mv-sit small{ font-size:11px; }
   .mv-bars .mv-row{ display:grid; grid-template-columns:minmax(120px,1fr) 2fr 230px; gap:10px; align-items:center; padding:6px 0; font-size:13px; border-bottom:1px dashed var(--border); cursor:pointer; }
   .mv-bars .mv-row:hover{ background:var(--water-soft); } .mv-bars .mv-row:last-child{ border-bottom:none; }
   .mv-bars .mv-track{ height:10px; background:#EEF3F6; border-radius:8px; overflow:hidden; } .mv-bars .mv-fill{ height:100%; border-radius:8px; }
@@ -480,6 +480,8 @@
   .mv-avisos .callout{ margin-top:8px; padding:9px 13px; }
   .mv-alerta{ background:var(--rose-soft) !important; border-color:var(--rose-line) !important; color:#7A2A18 !important; cursor:pointer; }
   .mv-ok{ color:#1C7EBE; font-weight:800; } .mv-falta{ color:var(--text-faint); }
+  #mov-area .log{ max-height:420px; overflow-y:auto; }
+  .mv-imp-comp input[type=month]:disabled{ background:#EEF3F6; color:var(--text-faint); }
   .mv-imp-comp{ display:flex; gap:10px; align-items:flex-end; flex-wrap:wrap; margin-top:12px; }
   .mv-imp-comp input[type=month]{ font-size:13px; padding:8px 10px; border-radius:10px; border:1px solid var(--border); }
   #modal-mov .modal-box{ width:min(1200px,100%); }
@@ -1426,19 +1428,19 @@
     <section class="mvview" id="mv-imp">
       <div class="sc-imp-grid">
         <div class="card"><h2>1 · GC Geral</h2>
-          <p class="sub">CSV ou Excel com <b>Ref</b>, <b>Matrícula</b> e <b>Time</b> (frente: GC Privado, GC Judicial, GC Público). Executivo e Cliente são usados só como reserva quando o GC Privado do mês não for importado. A competência vem da coluna Ref.</p>
-          <div class="upload-box"><input type="file" id="mv-f-gc_geral" accept=".csv,.txt,.xlsx,.xls,.xlsm">
-            <div class="mv-imp-comp"><div class="field"><label>Competência</label><input type="month" id="mv-c-gc_geral"></div><button class="btn btn-primary" data-mv-imp="gc_geral">Importar GC Geral</button></div></div>
+          <p class="sub">CSV ou Excel com <b>Ref</b>, <b>Matrícula</b> e <b>Time</b> (frente: GC Privado, GC Judicial, GC Público). Executivo e Cliente são usados só como reserva quando o GC Privado do mês não for importado. A competência vem da coluna Ref. <b>Pode selecionar vários arquivos (meses) de uma vez.</b></p>
+          <div class="upload-box"><input type="file" id="mv-f-gc_geral" accept=".csv,.txt,.xlsx,.xls,.xlsm" multiple>
+            <div class="mv-imp-comp"><div class="field"><label>Competência</label><input type="month" id="mv-c-gc_geral"></div><button class="btn btn-primary" data-mv-imp="gc_geral">Importar GC Geral</button></div><div class="faint" id="mv-n-gc_geral" style="font-size:12px;margin-top:8px;line-height:1.5"></div></div>
           <div class="log" id="mv-log-gc_geral"></div></div>
         <div class="card"><h2>2 · GC Privado</h2>
-          <p class="sub">Aba <b>Carteira</b> da planilha GC Privado: <b>Matrícula</b>, <b>Cliente</b>, <b>Executivo</b>, <b>Fat/Arrec - Média 6 Meses</b> e as colunas mensais. A competência é o mês seguinte à última coluna "Fat - MM.AA" (ou o mês do nome do arquivo).</p>
-          <div class="upload-box"><input type="file" id="mv-f-gc_privado" accept=".xlsx,.xls,.xlsm,.csv">
-            <div class="mv-imp-comp"><div class="field"><label>Competência</label><input type="month" id="mv-c-gc_privado"></div><button class="btn btn-primary" data-mv-imp="gc_privado">Importar GC Privado</button></div></div>
+          <p class="sub">Aba <b>Carteira</b> da planilha GC Privado: <b>Matrícula</b>, <b>Cliente</b>, <b>Executivo</b>, <b>Fat/Arrec - Média 6 Meses</b> e as colunas mensais. A competência é o mês seguinte à última coluna "Fat - MM.AA" (ou o mês do nome do arquivo). <b>Pode selecionar vários arquivos (meses) de uma vez.</b></p>
+          <div class="upload-box"><input type="file" id="mv-f-gc_privado" accept=".xlsx,.xls,.xlsm,.csv" multiple>
+            <div class="mv-imp-comp"><div class="field"><label>Competência</label><input type="month" id="mv-c-gc_privado"></div><button class="btn btn-primary" data-mv-imp="gc_privado">Importar GC Privado</button></div><div class="faint" id="mv-n-gc_privado" style="font-size:12px;margin-top:8px;line-height:1.5"></div></div>
           <div class="log" id="mv-log-gc_privado"></div></div>
         <div class="card"><h2>3 · Projuris</h2>
-          <p class="sub">Base do Projuris (.xlsx) com <b>MATRICULA_INDIVIDUAL</b> (ou MATRICULA), <b>NUM_PROCESSO</b> e <b>Status</b>. Grava só os processos de matrículas que já passaram pelo GC Privado — importe a GC Geral e o GC Privado antes. Processo ativo = Status <b>ATIVOS</b>.</p>
-          <div class="upload-box"><input type="file" id="mv-f-projuris" accept=".xlsx,.xlsm">
-            <div class="mv-imp-comp"><div class="field"><label>Competência</label><input type="month" id="mv-c-projuris"></div><button class="btn btn-primary" data-mv-imp="projuris">Importar Projuris</button></div></div>
+          <p class="sub">Base do Projuris (.xlsx) com <b>MATRICULA_INDIVIDUAL</b> (ou MATRICULA), <b>NUM_PROCESSO</b> e <b>Status</b>. Grava só os processos de matrículas que já passaram pelo GC Privado — importe a GC Geral e o GC Privado antes. Processo ativo = Status <b>ATIVOS</b>. <b>Pode selecionar vários arquivos (meses) de uma vez.</b></p>
+          <div class="upload-box"><input type="file" id="mv-f-projuris" accept=".xlsx,.xlsm" multiple>
+            <div class="mv-imp-comp"><div class="field"><label>Competência</label><input type="month" id="mv-c-projuris"></div><button class="btn btn-primary" data-mv-imp="projuris">Importar Projuris</button></div><div class="faint" id="mv-n-projuris" style="font-size:12px;margin-top:8px;line-height:1.5"></div></div>
           <div class="log" id="mv-log-projuris"></div></div>
       </div>
       <div class="card"><div class="card-head"><div><h2>Situação das competências</h2><p class="sub">O que já foi importado em cada mês. Reimportar uma competência substitui só ela e reprocessa ela e a seguinte.</p></div><button class="btn btn-ghost btn-sm" id="mv-reproc">Reprocessar todas</button></div>
@@ -5988,21 +5990,22 @@ async function movLerProjuris(f, L){
   return { comp:null, rows, resumo:{ processos_arquivo:r.total } };
 }
 
-/* ---------- importação ---------- */
-['gc_geral','gc_privado','projuris'].forEach(t=>{ $('mv-f-'+t).onchange = ()=>{ const f = $('mv-f-'+t).files[0]; if(!f) return; $('mv-c-'+t).value = movCompNome(f.name) || ''; }; });
-async function movImportar(tipo){
-  const f = $('mv-f-'+tipo).files[0], log = $('mv-log-'+tipo), btn = document.querySelector(`[data-mv-imp="${tipo}"]`);
-  if(!f) return toast('Escolha o arquivo.', true);
-  const L = t => { log.textContent += (log.textContent?'\n':'') + t; };
-  log.textContent = ''; btn.disabled = true; let impId = null;
+/* ---------- importação (um ou vários arquivos por vez) ---------- */
+['gc_geral','gc_privado','projuris'].forEach(t=>{ $('mv-f-'+t).onchange = ()=>{
+  const fs = [...$('mv-f-'+t).files], c = $('mv-c-'+t), n = $('mv-n-'+t);
+  if(fs.length > 1){ c.value = ''; c.disabled = true;
+    const cs = fs.map(f=>movCompNome(f.name)), sem = cs.filter(x=>!x).length;
+    n.innerHTML = `<b>${fs.length} arquivos</b> — a competência de cada um vem do próprio arquivo (${cs.filter(Boolean).sort().map(movMesCurto).join(', ')}${sem?` · ${sem} sem mês no nome: lido do conteúdo`:''}). Serão importados em ordem de competência.`; }
+  else { c.disabled = false; c.value = fs[0] ? (movCompNome(fs[0].name) || '') : ''; n.innerHTML = ''; } }; });
+async function movImportarUm(tipo, f, compCampo, L){
+  let impId = null;
   try{
     L('Lendo ' + f.name + '…');
     const lido = tipo==='gc_geral' ? await movLerGeral(f, L) : tipo==='gc_privado' ? await movLerPrivado(f, L) : await movLerProjuris(f, L);
-    let comp = $('mv-c-'+tipo).value || null;
+    let comp = compCampo;
     if(lido.comp && comp && lido.comp!==comp) throw new Error(`O arquivo indica a competência ${movMesNome(lido.comp)}, mas está escolhida ${movMesNome(comp)}. Ajuste o campo Competência e importe de novo.`);
-    comp = comp || lido.comp;
-    if(!comp) throw new Error('Informe a competência (mês) no campo ao lado do botão.');
-    $('mv-c-'+tipo).value = comp;
+    comp = comp || lido.comp || movCompNome(f.name);
+    if(!comp) throw new Error('Não consegui identificar a competência deste arquivo — importe-o sozinho e informe o mês no campo Competência.');
     if(!lido.rows.length) throw new Error('Nenhuma linha válida encontrada.');
     L(`Competência: ${movMesNome(comp)}${comp<MOV_INICIO?' (referência para a comparação de '+movMesNome(movMais(comp,1))+')':''}`);
     const [imp] = await api('/mov_importacoes', { method:'POST', body:{ tipo, competencia:comp, arquivo:f.name, linhas:lido.rows.length, resumo:lido.resumo||{}, importado_por:SESSION&&SESSION.email, status:'processando' }, prefer:'return=representation' });
@@ -6016,13 +6019,32 @@ async function movImportar(tipo){
     if(tipo!=='projuris'){ for(const c of [comp, movMais(comp,1)]){ L('Processando movimentações de ' + movMesNome(c) + '…'); let r; try{ r = await rpc('mov_processar', { p_comp:c }); } catch(e){ L('  nova tentativa…'); await new Promise(ok=>setTimeout(ok,2500)); r = await rpc('mov_processar', { p_comp:c }); }
         if(r && r.processado!==false && r.carteira_ant) L(`  ${movMesNome(c)}: carteira ${nf0.format(r.carteira)} · entradas ${nf0.format(r.entradas)} · saídas ${nf0.format(r.saidas)} · transferências ${nf0.format(r.transferencias)}`);
         else if(r && r.processado!==false) L(`  ${movMesNome(c)}: carteira ${nf0.format(r.carteira)} (sem competência anterior para comparar)`); } }
-    L('✔ Concluído.'); toast('Base importada'); $('mv-f-'+tipo).value = '';
-    if(comp>=MOV_INICIO) MOV_COMP = comp;
-    await carregarMov();
+    L('✔ ' + movMesNome(comp) + ' concluída.');
+    return comp;
   }catch(e){
-    L('✖ Erro: ' + e.message + (/mov_|schema cache/i.test(e.message) ? ' — rode o supabase_movimentacao_carteira.sql no Supabase.' : '')); toast('Erro na importação: ' + e.message, true);
     if(impId) rpc('mov_descartar', { p_id:impId }).catch(()=>{});
+    throw e;
   }
+}
+async function movImportar(tipo){
+  const fs = [...$('mv-f-'+tipo).files], log = $('mv-log-'+tipo), btn = document.querySelector(`[data-mv-imp="${tipo}"]`);
+  if(!fs.length) return toast('Escolha o arquivo.', true);
+  const L = t => { log.textContent += (log.textContent?'\n':'') + t; log.scrollTop = log.scrollHeight; };
+  const varios = fs.length > 1;
+  fs.sort((a,b)=>(movCompNome(a.name)||'9999-99').localeCompare(movCompNome(b.name)||'9999-99') || a.name.localeCompare(b.name, 'pt-BR'));
+  log.textContent = ''; btn.disabled = true;
+  const ok = [], erros = [];
+  for(let i=0;i<fs.length;i++){
+    if(varios) L(`${i?'\n':''}━━ Arquivo ${i+1} de ${fs.length}: ${fs[i].name}`);
+    try{ ok.push(await movImportarUm(tipo, fs[i], varios ? null : ($('mv-c-'+tipo).value || null), L)); }
+    catch(e){ erros.push(fs[i].name); L('✖ Erro: ' + e.message + (/mov_|schema cache/i.test(e.message) ? ' — rode o supabase_movimentacao_carteira.sql no Supabase.' : '')); }
+  }
+  if(varios) L(`\n══ Resumo: ${ok.length} de ${fs.length} arquivos importados${ok.length?' ('+ok.slice().sort().map(movMesCurto).join(', ')+')':''}${erros.length?' · com erro: '+erros.join(', '):''}.`);
+  if(ok.length){ toast(varios ? `${ok.length} de ${fs.length} arquivos importados` : 'Base importada', !!erros.length);
+    $('mv-f-'+tipo).value = ''; $('mv-c-'+tipo).disabled = false; $('mv-n-'+tipo).innerHTML = '';
+    const ult = ok.filter(c=>c>=MOV_INICIO).sort().pop(); if(ult) MOV_COMP = ult;
+    await carregarMov(); }
+  else toast('Erro na importação' + (erros.length===1 ? '' : 's') + ' — veja o log', true);
   btn.disabled = false;
 }
 document.querySelectorAll('[data-mv-imp]').forEach(b=>b.onclick=()=>movImportar(b.dataset.mvImp));
