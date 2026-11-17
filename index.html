@@ -1338,8 +1338,11 @@
         <div class="card"><h2>Top 10 clientes visitados</h2><div class="tablewrap"><table><thead><tr><th>#</th><th>Cliente</th><th class="num">Matrículas</th><th>Executivos</th><th class="num">Visitas</th></tr></thead><tbody id="ac-vi-top"></tbody></table></div></div>
         <div class="card"><h2>Perfil de pagamento dos visitados</h2><p class="sub">Visitas · matrículas · % das visitas.</p><div class="ac-bars" id="ac-vi-perfil"></div></div>
       </div>
-      <div class="card"><h2>Lista de visitas</h2><p class="sub" id="ac-vi-lista-sub"></p>
-        <div class="tablewrap"><table><thead><tr><th>Data</th><th>OS</th><th>Matrícula</th><th>Cliente</th><th>Perfil</th><th>Executivo</th><th>Carteira</th><th class="num">Arrec. no mês</th></tr></thead><tbody id="ac-vi-lista"></tbody></table></div></div>
+      <div class="card"><div class="card-head"><div><h2>Visitas por bairro</h2><p class="sub" id="ac-vi-bai-sub"></p></div><button class="btn btn-ghost btn-sm" id="ac-vi-bai-xls">Baixar Excel</button></div>
+        <div class="tablewrap"><table><thead><tr><th>#</th><th>Bairro</th><th>Cidade</th><th class="num">Visitas</th><th class="num">% das visitas</th><th class="num">Matrículas</th><th class="num">Clientes</th><th>Executivos</th></tr></thead><tbody id="ac-vi-bai"></tbody></table></div>
+        <div id="ac-vi-bai-mais" style="margin-top:8px"></div></div>
+      <div class="card" id="ac-vi-lista-card"><h2>Lista de visitas</h2><p class="sub" id="ac-vi-lista-sub"></p>
+        <div class="tablewrap"><table><thead><tr><th>Data</th><th>OS</th><th>Matrícula</th><th>Cliente</th><th>Bairro</th><th>Perfil</th><th>Executivo</th><th>Carteira</th><th class="num">Arrec. no mês</th></tr></thead><tbody id="ac-vi-lista"></tbody></table></div></div>
     </section>
 
     <!-- IMPORTAR -->
@@ -1561,7 +1564,7 @@
 </div>
 
 <div class="toast" id="toast"></div>
-<div id="versao" style="position:fixed;left:12px;bottom:8px;font-size:11px;color:var(--text-faint);z-index:5">versão 14/11</div>
+<div id="versao" style="position:fixed;left:12px;bottom:8px;font-size:11px;color:var(--text-faint);z-index:5">versão 17/11</div>
 <div id="apres" class="apres">
   <div class="ap-top">
     <div class="ap-brand"><span class="ap-logo"><svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round"><path d="M12 14l4-4"/><path d="M3.3 19a10 10 0 1 1 17.4 0"/><circle cx="12" cy="14" r="1.5"/></svg></span><div><b>PRODUTIVIDADE DO SETOR</b><small id="ap-sub"></small></div></div>
@@ -5049,6 +5052,7 @@ function renderSCHist(){
    ACIONAMENTOS · visão do executivo, visão do cliente e visitas em campo
    ===================================================================== */
 var AC_OK = false, AC = [], AC_CART = {}, AC_IMPS = [], AC_TAB = 'exec';
+var AC_VI_BAIRRO = null, AC_VI_BAI_TODOS = false;   // bairro clicado na aba Visitas · mostrar todos os bairros
 const ACF = { mes:new Set(), exec:new Set(), perfil:new Set(), cart:new Set() };
 const AC_FILTROS = [['mes','Mês','Todos os meses'],['exec','Executivo','Todos os executivos'],['perfil','Perfil de pagamento','Todos os perfis'],['cart','Carteira','Todas as carteiras']];
 const AC_VISITA = p => /visita em campo/.test(p||'');
@@ -5078,7 +5082,7 @@ async function carregarAcion(){
     const [imps, base, cart] = await Promise.all([
       api('/acion_importacoes?select=*&order=id.desc&limit=60'),
       apiAll('/acion_base?select=numero_solicitacao,mes_ref,executivo,parecer,matricula,data_pedido,carteira,cliente,perfil,arrec_mes&order=numero_solicitacao'),
-      apiAll('/acion_carteira?select=matricula,cliente,perfil,executivo,carteira&order=matricula')
+      apiAll('/acion_carteira?select=matricula,cliente,perfil,executivo,carteira,bairro,cidade&order=matricula').catch(()=>apiAll('/acion_carteira?select=matricula,cliente,perfil,executivo,carteira&order=matricula'))
     ]);
     AC_IMPS = imps || [];
     AC_CART = Object.fromEntries(cart.map(c=>[c.matricula, c]));
@@ -5087,7 +5091,8 @@ async function carregarAcion(){
         matricula:r.matricula, data:r.data_pedido ? String(r.data_pedido).slice(0,16) : '', carteira:(r.carteira||c.carteira||'').trim() || 'Não informada',
         cliente: acVal(r.cliente) || acVal(c.cliente) || (AC_FORA(r.cliente)||AC_FORA(r.perfil) ? '(fora da carteira)' : '(cliente não identificado)'),
         perfil: (acVal(r.perfil) || acVal(c.perfil) || (AC_FORA(r.perfil)||AC_FORA(r.cliente) ? 'Fora da carteira' : 'Não informado')).toUpperCase(),
-        cli_fonte: acVal(r.cliente) ? 'base' : acVal(c.cliente) ? 'carteira' : '', arrec: r.arrec_mes==null ? null : +r.arrec_mes, visita:AC_VISITA(r.parecer) }; });
+        cli_fonte: acVal(r.cliente) ? 'base' : acVal(c.cliente) ? 'carteira' : '', arrec: r.arrec_mes==null ? null : +r.arrec_mes, visita:AC_VISITA(r.parecer),
+        bairro: acVal(c.bairro) ? String(c.bairro).trim().toUpperCase() : 'BAIRRO NÃO IDENTIFICADO', cidade: acVal(c.cidade) ? String(c.cidade).trim().toUpperCase() : '' }; });
     $('ac-loading').style.display='none';
     if(!AC.length) $('ac-vazio').style.display='block';
     montarFiltrosAc(); heroAcion(); renderAcion(); renderAcHist();
@@ -5258,13 +5263,32 @@ function renderAcVis(){
   const gc = acAgrupa(d,'cliente').filter(x=>!AC_SEM_CLI.includes(x.nome)).slice(0,10);
   $('ac-vi-top').innerHTML = gc.map((x,i)=>`<tr><td>${i+1}</td><td class="ac-wrap"><b>${esc(x.nome)}</b><div class="ac-mats">${[...new Set(x.g.map(r=>r.matricula))].slice(0,6).join(', ')}</div></td><td class="num">${nf0.format(x.mat)}</td><td class="ac-wrap">${acAgrupa(x.g,'executivo').map(e=>`<span class="ac-tag">${esc(e.nome)}</span>`).join('')}</td><td class="num"><b>${nf0.format(x.os)}</b></td></tr>`).join('') || '<tr class="empty-row"><td colspan="5">Nenhuma visita.</td></tr>';
   acBars($('ac-vi-perfil'), acAgrupa(d,'perfil'), d.length, 'visitas');
-  const l = d.slice().sort((a,b)=>b.data.localeCompare(a.data)), N = 300;
-  $('ac-vi-lista-sub').textContent = `${nf0.format(l.length)} visitas${l.length>N?` · mostrando as ${N} mais recentes (o Excel traz todas)`:''}.`;
-  $('ac-vi-lista').innerHTML = l.slice(0,N).map(r=>`<tr><td>${dBR(r.data.slice(0,10))}</td><td>${r.os}</td><td><b>${r.matricula}</b></td><td class="cli">${esc(r.cliente)}</td><td>${esc(r.perfil)}</td><td>${esc(r.executivo)}</td><td>${esc(r.carteira)}</td><td class="num">${r.arrec>0?brl(r.arrec):'<span class="faint">—</span>'}</td></tr>`).join('') || '<tr class="empty-row"><td colspan="8">Nenhuma visita.</td></tr>';
+  // visitas por bairro (bairro e cidade da carteira importada)
+  const gb = Object.entries(grupo(d, r=>r.bairro + '|' + r.cidade)).map(([k,g])=>({ k, bairro:g[0].bairro, cidade:g[0].cidade, g, os:g.length, mat:acDist(g,'matricula'),
+      cli:new Set(g.map(r=>r.cliente).filter(c=>!AC_SEM_CLI.includes(c))).size, ex:acAgrupa(g,'executivo') })).sort((a,b)=>((a.bairro==='BAIRRO NÃO IDENTIFICADO')-(b.bairro==='BAIRRO NÃO IDENTIFICADO')) || b.os-a.os || a.bairro.localeCompare(b.bairro,'pt-BR'));   // sem bairro sempre no fim
+  const ident = gb.filter(x=>x.bairro!=='BAIRRO NÃO IDENTIFICADO'), semB = d.length - ident.reduce((s,x)=>s+x.os,0), top10 = ident.slice(0,10).reduce((s,x)=>s+x.os,0);
+  const temBairro = Object.values(AC_CART).some(c=>c.bairro!==undefined);
+  $('ac-vi-bai-sub').innerHTML = !temBairro ? 'A carteira importada ainda não tem bairro: rode o <b>supabase_acionamentos_bairro.sql</b> e reimporte a carteira em <b>Importar bases</b>.'
+    : `${nf0.format(ident.length)} bairros visitados · os 10 mais visitados somam <b>${pct(top10,d.length)}</b> das visitas${semB?` · ${nf0.format(semB)} visitas sem bairro (matrícula fora da carteira)`:''}. Bairro e cidade da carteira. Clique no bairro para ver as visitas.`;
+  const NB = AC_VI_BAI_TODOS ? gb.length : 15, mxb = Math.max(1, ...gb.map(x=>x.os));
+  $('ac-vi-bai').innerHTML = gb.slice(0,NB).map((x,i)=>`<tr class="sc-click" data-b="${esc(x.k)}" style="${AC_VI_BAIRRO===x.k?'background:var(--water-soft)':''}"><td>${i+1}</td><td><b>${esc(x.bairro)}</b></td><td>${esc(x.cidade)}</td><td class="num"><b>${nf0.format(x.os)}</b></td><td class="num"><div style="display:flex;align-items:center;gap:8px;justify-content:flex-end"><div class="ac-track" style="width:90px;height:8px;background:#EEF3F6;border-radius:8px;overflow:hidden"><div style="height:100%;width:${x.os/mxb*100}%;background:${i%2?'#5BA7D9':'#1C7EBE'};border-radius:8px"></div></div>${pct(x.os,d.length)}</div></td><td class="num">${nf0.format(x.mat)}</td><td class="num">${nf0.format(x.cli)}</td><td class="ac-wrap">${x.ex.map(e=>`<span class="ac-tag">${esc(e.nome)} (${e.os})</span>`).join('')}</td></tr>`).join('') || '<tr class="empty-row"><td colspan="8">Nenhuma visita.</td></tr>';
+  $('ac-vi-bai-mais').innerHTML = gb.length>15 ? `<button class="btn btn-ghost btn-sm" id="ac-vi-bai-tog">${AC_VI_BAI_TODOS?'Mostrar só os 15 primeiros':`Ver todos os ${nf0.format(gb.length)} bairros`}</button>` : '';
+  if($('ac-vi-bai-tog')) $('ac-vi-bai-tog').onclick = ()=>{ AC_VI_BAI_TODOS = !AC_VI_BAI_TODOS; renderAcVis(); };
+  document.querySelectorAll('#ac-vi-bai tr[data-b]').forEach(tr=>tr.onclick=()=>{ AC_VI_BAIRRO = AC_VI_BAIRRO===tr.dataset.b ? null : tr.dataset.b; renderAcVis(); if(AC_VI_BAIRRO) $('ac-vi-lista-card').scrollIntoView({ behavior:'smooth', block:'start' }); });
+  $('ac-vi-bai-xls').onclick = ()=>{ const wb = XLSX.utils.book_new();
+    acAddAba(wb, 'Visitas por bairro', gb.map((x,i)=>({ '#':i+1, 'Bairro':x.bairro, 'Cidade':x.cidade, 'Visitas':x.os, '% das visitas':+(x.os/(d.length||1)*100).toFixed(1), 'Matrículas':x.mat, 'Clientes':x.cli, 'Executivos':x.ex.map(e=>e.nome+' ('+e.os+')').join(', ') })));
+    acAddAba(wb, 'Visitas', d.slice().sort((a,b)=>a.bairro.localeCompare(b.bairro,'pt-BR') || b.data.localeCompare(a.data)).map(acXlsLinha));
+    XLSX.writeFile(wb, `Visitas_por_bairro_${hojeISO()}.xlsx`); };
+  if(AC_VI_BAIRRO && !gb.some(x=>x.k===AC_VI_BAIRRO)) AC_VI_BAIRRO = null;
+  const sel = AC_VI_BAIRRO && gb.find(x=>x.k===AC_VI_BAIRRO);
+  const l = (sel ? sel.g : d).slice().sort((a,b)=>b.data.localeCompare(a.data)), N = 300;
+  $('ac-vi-lista-sub').innerHTML = (sel ? `Bairro <b>${esc(sel.bairro)}</b>${sel.cidade?' · '+esc(sel.cidade):''} · <a href="#" id="ac-vi-bai-limpa">mostrar todos os bairros</a> · ` : '') + `${nf0.format(l.length)} visitas${l.length>N?` · mostrando as ${N} mais recentes (o Excel traz todas)`:''}.`;
+  if($('ac-vi-bai-limpa')) $('ac-vi-bai-limpa').onclick = e=>{ e.preventDefault(); AC_VI_BAIRRO = null; renderAcVis(); };
+  $('ac-vi-lista').innerHTML = l.slice(0,N).map(r=>`<tr><td>${dBR(r.data.slice(0,10))}</td><td>${r.os}</td><td><b>${r.matricula}</b></td><td class="cli">${esc(r.cliente)}</td><td>${esc(r.bairro==='BAIRRO NÃO IDENTIFICADO'?'—':r.bairro)}</td><td>${esc(r.perfil)}</td><td>${esc(r.executivo)}</td><td>${esc(r.carteira)}</td><td class="num">${r.arrec>0?brl(r.arrec):'<span class="faint">—</span>'}</td></tr>`).join('') || '<tr class="empty-row"><td colspan="9">Nenhuma visita.</td></tr>';
 }
 
 /* ---------- Excel ---------- */
-function acXlsLinha(r){ return { 'Mês':acMesNome(r.mes), 'Data pedido':r.data?dBR(r.data.slice(0,10)):'', 'Nº da Solicitação':r.os, 'Matrícula':r.matricula, 'Cliente':r.cliente, 'Perfil de pagamento':r.perfil, 'Carteira':r.carteira, 'Executivo':r.executivo, 'Motivo (Parecer normalizado)':r.parecer, 'Visita em campo':r.visita?'Sim':'Não', 'Arrec Mês':r.arrec==null?'':r.arrec }; }
+function acXlsLinha(r){ return { 'Mês':acMesNome(r.mes), 'Data pedido':r.data?dBR(r.data.slice(0,10)):'', 'Nº da Solicitação':r.os, 'Matrícula':r.matricula, 'Cliente':r.cliente, 'Perfil de pagamento':r.perfil, 'Carteira':r.carteira, 'Bairro':r.bairro==='BAIRRO NÃO IDENTIFICADO'?'':r.bairro, 'Cidade':r.cidade, 'Executivo':r.executivo, 'Motivo (Parecer normalizado)':r.parecer, 'Visita em campo':r.visita?'Sim':'Não', 'Arrec Mês':r.arrec==null?'':r.arrec }; }
 function acAddAba(wb, nome, linhas){ if(!linhas.length) linhas=[{ 'Sem dados':'' }]; const ws = XLSX.utils.json_to_sheet(linhas); ws['!cols'] = Object.keys(linhas[0]).map(k=>({ wch:Math.min(46,Math.max(10,k.length+2)) })); XLSX.utils.book_append_sheet(wb, ws, nome); }
 const acMatXls = x => ({ 'Matrícula':x.matricula, 'Cliente':x.cliente, 'Perfil de pagamento':x.perfil, 'Carteira':x.carteira, 'Executivo(s)':x.executivos.join(', '), 'OS':x.os, 'Motivos':x.motivos.join(' · '), 'Meses':x.meses.map(acMesNome).join(', '), 'Último acionamento':x.ultimo?dBR(x.ultimo.slice(0,10)):'', 'Último motivo':x.ultimoMot });
 $('ac-xls').onclick = ()=>{
@@ -5341,12 +5365,13 @@ async function acImportar(tipo){
       const a = scLerAba(wb, c=>c.some(x=>x.startsWith('matricula')) && c.some(x=>x.startsWith('cliente') || x.startsWith('perfil')), 'carteira');
       if(!a) throw new Error('Não encontrei a aba Carteira (colunas matrícula, cliente e perfil).');
       const ix = (...n) => scIdx(a.cab, ...n);
-      const I = { m:ix('matriculas','matricula'), cli:ix('cliente','nome cliente','nome'), per:ix('perfil cliente 3 meses','perfil cliente','perfil de pagamento','perfil'), ex:ix('executivo'), car:ix('carteira') };
+      const I = { m:ix('matriculas','matricula'), cli:ix('cliente','nome cliente','nome'), per:ix('perfil cliente 3 meses','perfil cliente','perfil de pagamento','perfil'), ex:ix('executivo'), car:ix('carteira'), bai:ix('bairro'), cid:ix('cidade','municipio') };
       const vistos = new Set();
       a.linhas.forEach(l=>{ const m = scMat(l[I.m]); if(!m || vistos.has(m)) return; vistos.add(m);
-        rows.push({ matricula:m, cliente:I.cli>=0?scLimpo(l[I.cli]):null, perfil:I.per>=0?scLimpo(l[I.per]):null, executivo:I.ex>=0?scLimpo(l[I.ex]):null, carteira:I.car>=0?scLimpo(l[I.car]):null }); });
+        rows.push({ matricula:m, cliente:I.cli>=0?scLimpo(l[I.cli]):null, perfil:I.per>=0?scLimpo(l[I.per]):null, executivo:I.ex>=0?scLimpo(l[I.ex]):null, carteira:I.car>=0?scLimpo(l[I.car]):null, bairro:I.bai>=0?scLimpo(l[I.bai]):null, cidade:I.cid>=0?scLimpo(l[I.cid]):null }); });
       L(`Aba "${a.nome}": ${nf0.format(rows.length)} matrículas · ${nf0.format(rows.filter(r=>r.perfil).length)} com perfil de pagamento`);
       if(I.per<0) L('Atenção — coluna "Perfil Cliente - 3 meses" não encontrada.');
+      L(I.bai>=0 ? `  Bairro: ${nf0.format(rows.filter(r=>r.bairro).length)} matrículas com bairro · ${nf0.format(new Set(rows.map(r=>r.bairro).filter(Boolean)).size)} bairros` : '  Atenção — coluna "Bairro" não encontrada (a visão por bairro fica vazia).');
       resumo = { matriculas:rows.length, com_perfil:rows.filter(r=>r.perfil).length };
     }
     if(!rows.length) throw new Error('Nenhuma linha válida encontrada.');
@@ -5363,7 +5388,7 @@ async function acImportar(tipo){
     if(tipo==='base'){ const ms = [...new Set(AC.map(r=>r.mes))].sort(); resumo.total_os = AC.length; resumo.ate = acMesNome(ms[ms.length-1]); }
     await api('/acion_importacoes', { method:'POST', body:{ tipo, arquivo:f.name, linhas:rows.length, resumo, importado_por:SESSION&&SESSION.email }, prefer:'return=minimal' });
     AC_IMPS = await api('/acion_importacoes?select=*&order=id.desc&limit=60'); renderAcHist(); acFonte();
-  }catch(e){ L('✖ Erro: ' + e.message + (/acion_|schema cache/i.test(e.message) ? ' — rode o supabase_acionamentos.sql no Supabase.' : '')); toast('Erro na importação: ' + e.message, true); }
+  }catch(e){ L('✖ Erro: ' + e.message + (/bairro|cidade/i.test(e.message) ? ' — rode o supabase_acionamentos_bairro.sql no Supabase.' : /acion_|schema cache/i.test(e.message) ? ' — rode o supabase_acionamentos.sql no Supabase.' : '')); toast('Erro na importação: ' + e.message, true); }
   btn.disabled = false;
 }
 document.querySelectorAll('[data-ac-imp]').forEach(b=>b.onclick=()=>acImportar(b.dataset.acImp));
